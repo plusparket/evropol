@@ -9,11 +9,19 @@ interface Props {
 }
 const { settings } = Astro.props;
 const countersOn = settings.counters_enabled === '1';
+// В поле часто вставляют весь метатег или код с хвостом `" />`: берём только сам код (буквы, цифры, - и _).
+function verificationCode(value: string | undefined): string {
+  const raw = (value ?? '').trim();
+  const fromTag = raw.match(/content\s*=\s*["']?([^"'\s>]+)/i)?.[1] ?? raw;
+  return fromTag.match(/[A-Za-z0-9_-]+/)?.[0] ?? '';
+}
+const google = verificationCode(settings.google_site_verification);
+const yandex = verificationCode(settings.yandex_verification);
 const ga4 = countersOn && /^G-[A-Z0-9]+$/i.test(settings.ga4_id) ? settings.ga4_id : '';
 ---
 
-{settings.google_site_verification && <meta name="google-site-verification" content={settings.google_site_verification} />}
-{settings.yandex_verification && <meta name="yandex-verification" content={settings.yandex_verification} />}
+{google && <meta name="google-site-verification" content={google} />}
+{yandex && <meta name="yandex-verification" content={yandex} />}
 {
   ga4 && (
     <Fragment>
