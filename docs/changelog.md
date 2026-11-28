@@ -1,5 +1,10 @@
 # Журнал изменений
 
+## 2026-11-28 — Google Search Console
+
+- `public/googlebfbfe5a50abd341f.html`: файл подтверждения прав на evropol.kg в Google Search Console. Не удалять:
+  без него Google снимет подтверждение.
+
 ## 2026-11-12 — Подготовка к запуску на evropol.kg
 
 - Около 200 адресов старого сайта evropol.kg на Joomla (`/katalog-bishkek/…`, товары, страницы на кириллице) ведут
