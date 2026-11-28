@@ -160,6 +160,13 @@
 .mh .cat-pager-num[aria-current] { background: var(--mh-g); color: #fff; }
 
 /* Текст о покрытии под каталогом */
+.mhcat-picks { max-width: 1240px; margin: 0 auto; padding: 36px 20px 0; border-top: 1px solid var(--mh-line); }
+.mhcat-picks h2 { margin: 0 0 14px; color: var(--mh-ink); font: 700 20px/30px var(--font); letter-spacing: .45px; }
+.mhcat-picks ul { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.mhcat-picks a, .mhcat-picks span { display: inline-block; padding: 8px 16px; border: 1px solid var(--mh-g); border-radius: 999px; color: var(--mh-g); font-size: 15px; text-decoration: none; }
+.mhcat-picks a:hover { background: var(--mh-g); color: #fff; }
+.mhcat-picks span { background: var(--mh-g); color: #fff; }
+.mhcat-picks + .mhcat-about { border-top: 0; }
 .mhcat-about { max-width: 1240px; margin: 0 auto; padding: 50px 20px 80px; border-top: 1px solid var(--mh-line); }
 .mhcat-about h2 { margin: 0 0 18px; color: var(--mh-ink); font: 700 20px/30px var(--font); letter-spacing: .45px; }
 .mhcat-about .psalon-text { max-width: 900px; color: #3b3b3b; font-size: 16px; line-height: 1.7; }
@@ -235,6 +242,7 @@
   .mhc-meta { flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 10px; font-size: 12px; line-height: 15px; }
   .mhc-sep { display: none; }
   .mhcat-about { padding: 36px 16px 50px; }
+  .mhcat-picks { padding: 28px 16px 0; }
   .mhf-cols { grid-template-columns: 1fr 1fr; padding: 36px 20px; }
   .mhf-bottom { flex-direction: column; gap: 14px; }
 }

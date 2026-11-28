@@ -19,8 +19,12 @@ interface Props {
   colors?: { name: string; href: string; image: string; current: boolean }[];
   /** Подпись фото для Google Картинок с видом покрытия: «Линолеум Дуб Какао 547, Texville» (seo.ts productAlt) */
   alt?: string;
+  /** Подборки раздела, в которые входит товар: «Коммерческий линолеум» (src/server/landings.ts) */
+  picks?: { name: string; url: string }[];
+  /** Клей, основание и укладка для покрытия раздела */
+  help?: { name: string; url: string }[];
 }
-const { product: p, related, settings, crumbs = [{ name: 'Каталог', url: '/#catalog' }], samples = true, colors = [] } = Astro.props;
+const { product: p, related, settings, crumbs = [{ name: 'Каталог', url: '/#catalog' }], samples = true, colors = [], picks = [], help = [] } = Astro.props;
 const sub = [p.brand, p.collection].filter(Boolean).join(' · ');
 const phoneHref = 'tel:' + settings.phone_main.replace(/[^\d+]/g, '');
 const waNumber = settings.panel_whatsapp.replace(/\D/g, '');
@@ -115,6 +119,19 @@ const alt = Astro.props.alt || [p.brand, p.collection, p.name].filter(Boolean).j
         <table>
           <tbody>{p.specs.map((s) => <tr><th>{s.label}</th><td>{s.value}</td></tr>)}</tbody>
         </table>
+      </section>
+    )
+  }
+
+  {
+    (picks.length > 0 || help.length > 0) && (
+      <section class="ss-more">
+        {picks.length > 0 && (
+          <p><b>Входит в подборки:</b> {picks.map((l, i) => <Fragment>{i > 0 && ', '}<a href={l.url}>{l.name}</a></Fragment>)}</p>
+        )}
+        {help.length > 0 && (
+          <p><b>Для укладки:</b> {help.map((l, i) => <Fragment>{i > 0 && ', '}<a href={l.url}>{l.name}</a></Fragment>)}</p>
+        )}
       </section>
     )
   }

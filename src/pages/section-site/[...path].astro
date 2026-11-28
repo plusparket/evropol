@@ -4,6 +4,7 @@
 //   /linoleum/<товар>      → страница товара
 //   /linoleum/<категория>  → группа или категория товаров (вид 'groups')
 //   /linoleum/ukladka, /uhod → «Укладка и уход» (страницы linoleum-ukladka, linoleum-uhod; src/server/section-guides.ts)
+//   /linoleum/kommercheskiy … → подборка под запрос Google (src/server/landings.ts)
 //   остальное              → 404
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import NotFound from '../../components/NotFound.astro';
@@ -16,6 +17,7 @@ import ProductView from '../../components/section-site/ProductView.astro';
 import PageView from '../../components/PageView.astro';
 import GuideView from '../../components/GuideView.astro';
 import { getSectionGuides, withGuideEnding } from '../../server/section-guides.ts';
+import { CATEGORY_TEXTS, SECTION_HELP, findLanding, landingLinks, landingsOf } from '../../server/landings.ts';
 import { catalogPath, getActiveBrands, mainUrl, siteUrl } from '../../server/sections.ts';
 import {
   applyFilters, categoryPaths, getCategoryTree, getProducts, parseFilters, productsOf, relatedInCategory, relatedProducts, type CategoryNode,
@@ -53,7 +55,11 @@ if (withGroups && path && !product && !path.includes('/')) {
 }
 // «Укладка и уход»: /linoleum/ukladka, /linoleum/uhod
 const guide = path && !product && !catPath ? (await getSectionGuides(site)).find((g) => g.key === path) : undefined;
-if (!isHome && !product && !catPath && !guide) Astro.response.status = 404;
+// Подборка под запрос: /linoleum/kommercheskiy (src/server/landings.ts)
+const landing = path && !product && !catPath && !guide && !path.includes('/') ? findLanding(site.slug, path) : undefined;
+const landingProducts = landing ? products.filter(landing.match) : [];
+const picks = landingLinks(site.slug);
+if (!isHome && !product && !catPath && !guide && !landing) Astro.response.status = 404;
 
 const brands = isHome && !catalogOnly && !withGroups ? await getActiveBrands(site.id) : [];
 const { items, groups } = isHome && !withGroups
@@ -90,6 +96,11 @@ const catalog = { color: site.siteColor, layout: site.siteLayout };
 // Дизайн по образцу mohawkflooring.com (настройка «mohawk_catalogs»): крошки в серой полосе под шапкой
 const mh = (catalogOnly || withGroups) && isMohawkCatalog(allSettings, site.slug);
 const siteCrumb = { name: site.name, url: at() };
+// Категория строительной химии с текстом под запрос («Клей для линолеума…»)
+const catText = cat ? CATEGORY_TEXTS[`${site.slug}/${cat.slug}`] : undefined;
+// Страница товара: подборки, в которые он входит, и ссылки на клей и укладку
+const productPicks = product ? landingsOf(site.slug).filter((l) => l.match(product)).map((l) => ({ name: l.h1, url: at(l.slug) })) : [];
+const productHelp = product ? SECTION_HELP[site.slug] ?? [] : [];
 ---
 
 {
@@ -107,7 +118,7 @@ const siteCrumb = { name: site.name, url: at() };
       noindex={Astro.url.searchParams.has('f') || Astro.url.searchParams.has('q') || Astro.url.searchParams.has('sort') || paged}
     >
       {mh ? (
-        <MhCatalog site={site} products={products} settings={settings} tree={withGroups ? tree : undefined} />
+        <MhCatalog site={site} products={products} settings={settings} tree={withGroups ? tree : undefined} links={picks} />
       ) : withGroups ? (
         <GroupsHome site={site} products={products} tree={tree} settings={settings} />
       ) : catalogOnly ? (
@@ -126,20 +137,28 @@ const siteCrumb = { name: site.name, url: at() };
       jsonLd={breadcrumbJsonLd(base, [...productCrumbs, { name: product.name, url: at(product.slug) }])}
       crumbs={[...productCrumbs, { name: product.name }]}
     >
-      <ProductView product={product} related={related} settings={settings} crumbs={productCrumbs} samples={!withGroups} colors={colors} alt={productAlt(product, site.slug)} />
+      <ProductView product={product} related={related} settings={settings} crumbs={productCrumbs} samples={!withGroups} colors={colors} alt={productAlt(product, site.slug)} picks={productPicks} help={productHelp} />
     </SiteLayout>
   ) : catPath && cat ? (
     <SiteLayout
       catalog={catalog}
-      title={fitTitle([`${catTitle}: ${heading} в Бишкеке${pageTitle}`, `${catTitle}: ${heading}${pageTitle}`, `${catTitle}${pageTitle}`], settings)}
-      description={categoryDescription(cat.name, cat.description, cat.productIds.length, settings)}
+      title={catText ? withSiteName(catText.title + pageTitle, settings) : fitTitle([`${catTitle}: ${heading} в Бишкеке${pageTitle}`, `${catTitle}: ${heading}${pageTitle}`, `${catTitle}${pageTitle}`], settings)}
+      description={catText?.description || categoryDescription(cat.name, cat.description, cat.productIds.length, settings)}
       canonicalPath={at(cat.slug) + pageQuery}
       noindex={paged}
       jsonLd={breadcrumbJsonLd(base, [{ name: site.name, url: at() }, ...catPath.map((c) => ({ name: c.name, url: at(c.slug) }))])}
       crumbs={[siteCrumb, ...catPath.map((c) => ({ name: c.name, url: at(c.slug) }))]}
     >
       {mh ? (
-        <MhCatalog site={site} products={productsOf(products, cat)} settings={settings} tree={tree} root={at(cat.slug)} heading={catTitle} />
+        <MhCatalog
+          site={site}
+          products={productsOf(products, cat)}
+          settings={settings}
+          tree={tree}
+          root={at(cat.slug)}
+          heading={catText?.h1 ?? catTitle}
+          about={catText ? { title: catText.h1, html: catText.html } : undefined}
+        />
       ) : (
         <CategoryView site={site} tree={tree} group={catPath[0]} category={catPath[1]} products={products} />
       )}
@@ -163,6 +182,26 @@ const siteCrumb = { name: site.name, url: at() };
       ) : (
         <PageView title={guide.title} html={fillPlaceholders(withGuideEnding(guide.content), settings)} parents={[{ name: site.name, url: at() }]} />
       )}
+    </SiteLayout>
+  ) : landing ? (
+    <SiteLayout
+      catalog={catalog}
+      title={withSiteName(landing.title + pageTitle, settings)}
+      description={landing.description}
+      canonicalPath={at(landing.slug) + pageQuery}
+      noindex={paged || Astro.url.searchParams.has('f') || Astro.url.searchParams.has('q') || Astro.url.searchParams.has('sort')}
+      jsonLd={breadcrumbJsonLd(base, [{ name: site.name, url: at() }, { name: landing.h1, url: at(landing.slug) }])}
+      crumbs={[siteCrumb, { name: landing.h1 }]}
+    >
+      <MhCatalog
+        site={site}
+        products={landingProducts}
+        settings={settings}
+        root={at(landing.slug)}
+        heading={landing.h1}
+        about={{ title: landing.h1, html: landing.html }}
+        links={picks.map((l) => ({ ...l, current: l.slug === landing.slug }))}
+      />
     </SiteLayout>
   ) : (
     <SiteLayout catalog={catalog} title="Страница не найдена" noindex>

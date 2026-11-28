@@ -27,8 +27,12 @@ interface Props {
   root?: string;
   /** Заголовок страницы (h1): название раздела или категории */
   heading?: string;
+  /** Текст внизу вместо «О покрытии» раздела: подборка (/linoleum/kommercheskiy) или категория строительной химии */
+  about?: { title: string; html: string };
+  /** Ссылки на подборки раздела над текстом внизу (src/server/landings.ts) */
+  links?: { name: string; url: string; current?: boolean }[];
 }
-const { site, settings, tree } = Astro.props;
+const { site, settings, tree, links } = Astro.props;
 const root = Astro.props.root ?? catalogPath(site);
 const params = Astro.url.searchParams;
 const heading = Astro.props.heading ?? (site.heading || site.name);
@@ -270,7 +274,25 @@ const img = (p: ProductItem) => (p.images[0] ? uploadUrl(productThumb(p.images[0
 </div>
 
 {
-  site.description && (
+  links && links.length > 0 && (
+    <nav class="mhcat-picks" aria-label="Подборки">
+      <h2>Подборки</h2>
+      <ul>
+        {links.map((l) => (
+          <li>{l.current ? <span aria-current="page">{l.name}</span> : <a href={l.url}>{l.name}</a>}</li>
+        ))}
+      </ul>
+    </nav>
+  )
+}
+
+{
+  Astro.props.about ? (
+    <section class="mhcat-about" id="about">
+      <h2>{Astro.props.about.title}</h2>
+      <div class="psalon-text" set:html={Astro.props.about.html} />
+    </section>
+  ) : site.description && (
     <section class="mhcat-about" id="about">
       <h2>{site.siteLayout === 'groups' ? 'О продукции' : 'О покрытии'}</h2>
       <div class="psalon-text" set:html={site.description} />

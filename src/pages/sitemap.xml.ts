@@ -1,10 +1,11 @@
-// Карта сайта: главная, разделы, каталоги разделов (группы, категории и товары с фото), страницы (в том числе
+// Карта сайта: главная, разделы, каталоги разделов (группы, категории, подборки и товары с фото), страницы (в том числе
 // «Укладка и уход» в каталоге: /linoleum/ukladka), новости.
 import type { APIRoute } from 'astro';
 import { sql } from '../server/db.ts';
 import { catalogPath, getSections } from '../server/sections.ts';
 import { pagePath } from '../server/section-guides.ts';
 import { getCategoryTree, getProducts } from '../server/products.ts';
+import { landingsOf } from '../server/landings.ts';
 
 export const GET: APIRoute = async ({ url }) => {
   const base = (process.env.SITE_URL || url.origin).replace(/\/$/, '');
@@ -25,6 +26,8 @@ export const GET: APIRoute = async ({ url }) => {
     catalogs.push(
       entry(catalogPath(s), s.updatedAt, [s.image]),
       ...tree.flatMap((g) => [g, ...g.children]).map((c) => entry(catalogPath(s, c.slug), s.updatedAt)),
+      // Подборки под запросы: /linoleum/kommercheskiy … (только непустые)
+      ...landingsOf(s.slug).filter((l) => products.some(l.match)).map((l) => entry(catalogPath(s, l.slug), s.updatedAt)),
       ...products.map((p) => entry(catalogPath(s, p.slug), p.updatedAt, p.images)),
     );
   }
