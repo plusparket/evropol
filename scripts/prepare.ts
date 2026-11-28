@@ -23,6 +23,7 @@ import { upgradeSectionTexts } from '../src/server/section-texts.ts';
 import { upgradeDescriptions2026, upgradeSeo2026 } from '../src/server/upgrade-seo-2026-11.ts';
 import { upgradeCarpetSpecs, upgradeCarpetWear } from '../src/server/upgrade-carpet-specs.ts';
 import { upgradeWatermarks } from '../src/server/upgrade-watermarks.ts';
+import { upgradeAdhesivesTitle } from '../src/server/landings.ts';
 
 const log = (msg: string) => console.log(`[prepare] ${msg}`);
 
@@ -61,6 +62,7 @@ export async function prepare(): Promise<void> {
   for (const msg of await upgradeCarpetSpecs()) log(msg);
   for (const msg of await upgradeCarpetWear()) log(msg);
   for (const msg of await upgradeWatermarks()) log(msg);
+  for (const msg of await upgradeAdhesivesTitle()) log(`поиск Google (28.11): ${msg}`);
   await importLegacyPhotos(log).catch((err) => log(`фото со старого сайта: ошибка ${err?.message ?? err}`));
   const made = await ensureHomeVariants();
   if (made) log(`созданы уменьшенные копии фото главной: ${made}`);

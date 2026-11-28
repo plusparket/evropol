@@ -4,7 +4,7 @@
 //
 // В файлы попадает только то, что видно на сайте: опубликованные разделы с их каталогами, включённые бренды,
 // страницы и новости. У каталога каждого раздела (/linoleum) свои файлы /linoleum/llms.txt и /linoleum/llms-full.txt:
-// раздел, бренды, товары (buildSiteLlmsTxt и buildSiteLlmsFullTxt).
+// раздел, бренды, подборки под запросы (landings.ts), товары (buildSiteLlmsTxt и buildSiteLlmsFullTxt).
 import { sql } from './db.ts';
 import { getHome } from './home.ts';
 import { getActiveBrands, getSections, linkLabel, sectionLink, siteUrl, type Brand, type Section } from './sections.ts';
@@ -12,6 +12,7 @@ import { categoryPaths, getCategoryTree, getProducts, type CategoryNode, type Pr
 import { pluralRu } from './util.ts';
 import { fillPlaceholders, getSettings, officeMaps, siteSettings, type Settings } from './settings.ts';
 import { getSectionGuides, guidesLabel, pagePath } from './section-guides.ts';
+import { CATEGORY_TEXTS, landingsOf } from './landings.ts';
 
 const ENTITIES: Record<string, string> = {
   nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", laquo: '«', raquo: '»',
@@ -277,6 +278,12 @@ export async function buildSiteLlmsTxt(site: Section): Promise<string> {
     out.push('');
   }
   if (d.tree.length) out.push('## Группы и категории', '', ...categoryList(d, md), '');
+  const picks = landingsOf(site.slug).filter((l) => d.products.some(l.match));
+  if (picks.length) {
+    out.push('## Подборки', '');
+    for (const l of picks) out.push(`- [${l.h1}](${d.siteBase}/${l.slug}): ${l.description}`);
+    out.push('');
+  }
   const guides = await getSectionGuides(site);
   if (guides.length) {
     out.push(`## ${guidesLabel(guides)}`, '');
@@ -318,6 +325,16 @@ export async function buildSiteLlmsFullTxt(site: Section): Promise<string> {
     }
   }
   if (d.tree.length) out.push('## Группы и категории', '', ...categoryList(d, md), '');
+  const catTexts = Object.entries(CATEGORY_TEXTS).filter(([k]) => k.startsWith(`${site.slug}/`));
+  const picks = landingsOf(site.slug).filter((l) => d.products.some(l.match));
+  if (picks.length || catTexts.length) {
+    out.push('## Подборки', '');
+    for (const l of picks) {
+      const n = d.products.filter(l.match).length;
+      out.push(`### ${l.h1}`, '', `Адрес: ${d.siteBase}/${l.slug} · ${n} ${pluralRu(n, ['товар', 'товара', 'товаров'])}`, '', htmlToMd(l.html, d.base), '');
+    }
+    for (const [key, t] of catTexts) out.push(`### ${t.h1}`, '', `Адрес: ${d.base}/${key}`, '', htmlToMd(t.html, d.base), '');
+  }
   const guides = await getSectionGuides(site);
   if (guides.length) {
     out.push(`## ${guidesLabel(guides)}`, '');

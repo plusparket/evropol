@@ -76,6 +76,9 @@
 .ss-calc output { color: var(--text); font-size: 15px; }
 .ss-desc { max-width: 860px; margin-bottom: 40px; }
 .ss-specs { max-width: 860px; margin-bottom: 50px; }
+.ss-more { max-width: 860px; margin-bottom: 50px; line-height: 1.7; }
+.ss-more p { margin: 0 0 6px; }
+.ss-more a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 .ss-specs table { width: 100%; border-collapse: collapse; font-size: 15px; }
 .ss-specs th, .ss-specs td { padding: 10px 0; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
 .ss-specs th { width: 45%; padding-right: 16px; color: var(--muted); font-weight: 400; }
