@@ -116,6 +116,7 @@
 .cat-head { margin: 18px 0 30px; }
 .cat-title { margin: 0 0 8px; color: var(--ink); font: 700 clamp(28px, 3.4vw, 40px)/1.15 var(--font); }
 .cat-lead { max-width: 760px; margin: 0; color: var(--muted); font-size: 16px; }
+.cat-price { margin: 8px 0 0; color: var(--site, #006338); font-weight: 700; font-size: 18px; }
 .cat-grid { display: grid; grid-template-columns: 270px 1fr; gap: 40px; align-items: start; }
 /* Фильтры прокручиваются сами по себе: колёсико над ними не двигает страницу (см. section-site.ts) */
 .cat-filters-box, .ss-filters-box { max-height: calc(100vh - 110px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; padding-right: 8px; }

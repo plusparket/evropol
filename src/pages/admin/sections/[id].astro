@@ -20,7 +20,7 @@ type Form = Omit<Section, 'id' | 'updatedAt'>;
 let error = '';
 let form: Form = current ?? {
   slug: '', name: '', heading: '', summary: '', description: '', image: '', link: '', linkLabel: '',
-  seoTitle: '', seoDescription: '', sortOrder: (total + 1) * 10, isPublished: true, siteHost: '', siteColor: '', siteLayout: '', siteAddress: '',
+  seoTitle: '', seoDescription: '', sortOrder: (total + 1) * 10, isPublished: true, siteHost: '', siteColor: '', siteLayout: '', siteAddress: '', priceFrom: null, priceUnit: 'м²',
 };
 let newImage = ''; // загруженное в этом запросе фото (удаляется, если сохранить не удалось)
 
@@ -48,6 +48,8 @@ if (Astro.request.method === 'POST') {
     siteColor: str(data, 'site_color').toLowerCase(),
     siteLayout: ['catalog', 'groups'].includes(str(data, 'site_layout')) ? str(data, 'site_layout') : '',
     siteAddress: str(data, 'site_address'),
+    priceFrom: toInt(str(data, 'price_from').replace(/\D/g, '')) || null,
+    priceUnit: str(data, 'price_unit').replace(/^\//, ''),
   };
   if (!bool(data, 'site_on')) form.siteHost = '';
   else if (!form.siteHost && form.slug) form.siteHost = defaultSiteHost(form.slug);
@@ -133,6 +135,23 @@ const title = isNew ? 'Новый раздел' : form.name;
         </div>
         <div class="field full inline">
           <label class="check"><input type="checkbox" name="is_published" checked={form.isPublished} /> Показывать на сайте</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Цена «от»</h2>
+      <p class="hint">Показывается на плитке раздела на главной и вверху каталога раздела: «от 1 500 сом/м²».
+        Пустое поле — цену не показываем.</p>
+      <div class="form-grid">
+        <div class="field">
+          <label for="price_from">Цена от, сом</label>
+          <input type="number" id="price_from" name="price_from" min="0" step="1" value={form.priceFrom ?? ''} placeholder="например 1500" />
+        </div>
+        <div class="field">
+          <label for="price_unit">За что</label>
+          <input type="text" id="price_unit" name="price_unit" value={form.priceUnit} placeholder="пусто — без единицы" />
+          <div class="hint">Обычно <code>м²</code>. Для клеев можно оставить пустым или написать <code>шт.</code></div>
         </div>
       </div>
     </div>

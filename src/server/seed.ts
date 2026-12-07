@@ -7,7 +7,7 @@ import { DEFAULT_HOME, saveHome } from './home.ts';
 const SEED_DIR = path.resolve(process.cwd(), 'seed');
 
 type SeedContent = {
-  sections: { slug: string; name: string; heading?: string; summary?: string; description?: string; link?: string }[];
+  sections: { slug: string; name: string; heading?: string; summary?: string; description?: string; link?: string; priceFrom?: number; priceUnit?: string }[];
   brands: { section: string; name: string; link?: string; description?: string }[];
   menus: Record<'top' | 'footer_company', { label: string; url: string }[]>;
   pages: { slug: string; title: string; published?: boolean }[];
@@ -32,8 +32,9 @@ export async function seed(log: (msg: string) => void = console.log): Promise<vo
     const sectionIds = new Map<string, number>();
     for (const [i, s] of content.sections.entries()) {
       const [row] = await tx<{ id: number }[]>`
-        INSERT INTO sections (slug, name, heading, summary, description, link, sort_order)
-        VALUES (${s.slug}, ${s.name}, ${s.heading ?? ''}, ${s.summary ?? ''}, ${s.description ?? ''}, ${s.link ?? ''}, ${(i + 1) * 10})
+        INSERT INTO sections (slug, name, heading, summary, description, link, sort_order, price_from, price_unit)
+        VALUES (${s.slug}, ${s.name}, ${s.heading ?? ''}, ${s.summary ?? ''}, ${s.description ?? ''}, ${s.link ?? ''}, ${(i + 1) * 10},
+                ${s.priceFrom ?? null}, ${s.priceUnit ?? 'м²'})
         RETURNING id`;
       sectionIds.set(s.slug, row.id);
     }

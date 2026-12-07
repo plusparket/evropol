@@ -5,7 +5,7 @@
 // фото плиток — public/img/home/<slug раздела>.webp (для нового раздела берётся фото из «Разделов»).
 import Lines from './Lines.astro';
 import { HOME_BANNER, HOME_TILE_IMAGES, type HomeContent } from '../server/home.ts';
-import { isExternal, sectionHref, type Section } from '../server/sections.ts';
+import { isExternal, priceText, sectionHref, type Section } from '../server/sections.ts';
 import type { Settings } from '../server/settings.ts';
 import { homeSrcset, uploadUrl } from '../server/uploads.ts';
 
@@ -107,6 +107,7 @@ const WelcomeTag = home.hero.title && !bannerSections.length ? 'h2' : 'h1';
               </a>
               <div class="bt-body">
                 <h3 class="bt-title"><a href={sectionHref(s)} {...ext(sectionHref(s))}>{s.name}</a></h3>
+                {priceText(s) && <p class="bt-price">{priceText(s)}</p>}
                 {tileText(s) && <p>{tileText(s)}</p>}
                 {home.catalog.button && <a class="bt-btn" href={sectionHref(s)} {...ext(sectionHref(s))}>{home.catalog.button}</a>}
               </div>

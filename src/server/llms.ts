@@ -7,7 +7,7 @@
 // раздел, бренды, подборки под запросы (landings.ts), товары (buildSiteLlmsTxt и buildSiteLlmsFullTxt).
 import { sql } from './db.ts';
 import { getHome } from './home.ts';
-import { getActiveBrands, getSections, linkLabel, sectionLink, siteUrl, type Brand, type Section } from './sections.ts';
+import { getActiveBrands, getSections, linkLabel, priceText, sectionLink, siteUrl, type Brand, type Section } from './sections.ts';
 import { categoryPaths, getCategoryTree, getProducts, type CategoryNode, type ProductItem } from './products.ts';
 import { pluralRu } from './util.ts';
 import { fillPlaceholders, getSettings, officeMaps, siteSettings, type Settings } from './settings.ts';
@@ -89,8 +89,10 @@ async function load(origin: string): Promise<Data> {
   return { base, settings, home, sections, brands, pages, news, counts };
 }
 
-const CATALOG_NOTE = 'Каталоги разделов: страницы товаров с фото и характеристиками. Цен на сайте нет: ' +
-  'цену и наличие сообщают по телефону или в WhatsApp. «Паркет» ведёт на сайт domparketa.kg.';
+const CATALOG_NOTE = 'Каталоги разделов: страницы товаров с фото и характеристиками. У разделов указаны цены «от» в сомах, ' +
+  'цену товара и наличие сообщают по телефону или в WhatsApp. «Паркет» ведёт на сайт domparketa.kg.';
+/** « · цены от 1 500 сом/м²», если у раздела задана цена «от» */
+const priceNote = (s: Section) => (priceText(s) ? ` · цены ${priceText(s)}` : '');
 const countText = (d: Data, s: Section) => {
   const n = d.counts.get(s.id) ?? 0;
   return `${n} ${pluralRu(n, ['товар', 'товара', 'товаров'])}`;
@@ -151,7 +153,7 @@ export async function buildLlmsTxt(origin: string): Promise<string> {
     const url = s.siteHost ? siteUrl(s) : link ? abs(d, link) : `${d.base}/${s.slug}`;
     const site = s.siteHost ? ` · каталог: ${countText(d, s)}, список товаров: ${siteUrl(s)}/llms.txt` : '';
     const text = tileText(d, s);
-    out.push(`- [${s.heading || s.name}](${url})${text ? `: ${text}` : ''}${brands ? ` ${brands}` : ''}${site}`);
+    out.push(`- [${s.heading || s.name}](${url})${text ? `: ${text}` : ''}${brands ? ` ${brands}` : ''}${priceNote(s)}${site}`);
   }
   for (const b of looseBrands(d)) out.push(`- ${b.name}${b.link ? `: ${abs(d, b.link)}` : ''}`);
   out.push('');
@@ -190,6 +192,7 @@ export async function buildLlmsFullTxt(origin: string): Promise<string> {
       ? `Каталог: ${siteUrl(s)} (${countText(d, s)}). Описания и характеристики товаров: ${siteUrl(s)}/llms-full.txt`
       : `Адрес: ${d.base}/${s.slug}`);
     if (sectionLink(s) && !s.siteHost) out.push(`${linkLabel(s)}: ${abs(d, sectionLink(s))}`);
+    if (priceText(s)) out.push(`Цены ${priceText(s)}.`);
     if (tileText(d, s)) out.push('', tileText(d, s));
     if (s.description) out.push('', md(s.description));
     for (const b of brandsOf(d, s)) {
@@ -259,7 +262,7 @@ function siteHeader(d: SiteData, full: boolean): string[] {
   out.push(`> ${(s.summary || heading).replace(/\.$/, '')}. Каталог раздела «${s.name}» на сайте компании «${d.settings.site_name}» (Бишкек, Кыргызстан). ` +
     `Офис: ${d.settings.address}. Телефон ${d.settings.phone_main}.`, '');
   out.push(`Каталог на сайте: ${d.products.length} ${pluralRu(d.products.length, ['товар', 'товара', 'товаров'])}. ` +
-    'Цен на сайте нет: цену и наличие сообщают по телефону или в WhatsApp.' + (s.siteLayout === 'groups' ? '' : ' Образцы есть в офисе.'), '');
+    (priceText(s) ? `Цены ${priceText(s)}, ` : 'Цен на сайте нет, ') + 'цену товара и наличие сообщают по телефону или в WhatsApp.' + (s.siteLayout === 'groups' ? '' : ' Образцы есть в офисе.'), '');
   out.push(`Каталог: ${d.siteBase}. Главная страница сайта со всеми разделами: ${d.base}/`, '');
   return out;
 }

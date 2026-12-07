@@ -8,7 +8,7 @@ import CatalogCard from './CatalogCard.astro';
 import Pager from './Pager.astro';
 import { facetIcon } from './facet-icons.ts';
 import { paginate, type FilterGroup, type ProductItem } from '../../server/products.ts';
-import { catalogPath, type Section } from '../../server/sections.ts';
+import { catalogPath, priceText, type Section } from '../../server/sections.ts';
 import type { Settings } from '../../server/settings.ts';
 
 interface Props {
@@ -43,6 +43,7 @@ const accusative = (name: string) =>
   <div class="cat-head">
     <h1 class="cat-title">{heading}</h1>
     {site.summary && <p class="cat-lead">{site.summary}</p>}
+    {priceText(site) && <p class="cat-price">Цены {priceText(site)}</p>}
   </div>
 
   {

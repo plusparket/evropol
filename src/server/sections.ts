@@ -17,6 +17,10 @@ export type Section = {
   siteLayout: string;
   /** Адрес на сайте раздела вместо адреса офиса; пусто — адрес из настроек */
   siteAddress: string;
+  /** Цена «от» в сомах (владелец, 07.12.2026); null — цену не показываем */
+  priceFrom: number | null;
+  /** За что цена: «м²»; пусто — без единицы (строительная химия) */
+  priceUnit: string;
   updatedAt: Date;
 };
 export type Brand = {
@@ -30,6 +34,13 @@ export const sectionUrl = (s: Pick<Section, 'slug'>) => `/${s.slug}`;
 export const linkLabel = (s: Pick<Section, 'linkLabel'>) => s.linkLabel || 'Перейти на сайт раздела';
 /** Зелёный логотипа ЕвроПол — цвет сайта раздела, если в админке свой не задан */
 export const DEFAULT_SITE_COLOR = '#006338';
+
+/** «от 1 500 сом/м²» по цене «от» раздела; пусто, если цена не задана */
+export function priceText(s: Pick<Section, 'priceFrom' | 'priceUnit'>): string {
+  if (!s.priceFrom) return '';
+  const n = String(s.priceFrom).replace(/\B(?=(\d{3})+(?!\d))/g, '\u00a0');
+  return `от ${n}\u00a0сом${s.priceUnit ? `/${s.priceUnit}` : ''}`;
+}
 
 /** Адрес без порта и в нижнем регистре: так он хранится в site_host */
 export const normalizeHost = (host: string) => host.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/[:/].*$/, '');
