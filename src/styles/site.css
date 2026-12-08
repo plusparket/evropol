@@ -804,7 +804,6 @@ h1, h2, h3 { font-weight: 700; }
 .bt-title a { color: var(--c); }
 .bt-card:nth-child(3n) .bt-title a { color: #7f9c86; }
 .bt-body p { margin: 0 0 20px; color: var(--text); font-size: 16px; line-height: 1.5; }
-.bt-body .bt-price { margin: -4px 0 12px; color: var(--ink); font-weight: 700; font-size: 18px; }
 .bt-btn { margin-top: auto; padding: 14px 25px; background: var(--c); color: var(--c-text); font: 600 16px/1.2 var(--font); transition: filter .2s; }
 .bt-btn:hover { filter: brightness(.88); }
 

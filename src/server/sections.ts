@@ -42,6 +42,13 @@ export function priceText(s: Pick<Section, 'priceFrom' | 'priceUnit'>): string {
   return `от ${n}\u00a0сом${s.priceUnit ? `/${s.priceUnit}` : ''}`;
 }
 
+/**
+ * Строка о цене внизу каталога раздела, в тексте «О покрытии»: «Цена в салоне «ЕвроПол» в Бишкеке: от 370 сом/м².»
+ * Владелец 08.12.2026: цена «от» нужна только для поисковиков, на видных местах (плитки главной, шапка каталога) её нет.
+ */
+export const priceSentence = (s: Pick<Section, 'priceFrom' | 'priceUnit'>) =>
+  priceText(s) ? `Цена в салоне «ЕвроПол» в Бишкеке: ${priceText(s)}.` : '';
+
 /** Адрес без порта и в нижнем регистре: так он хранится в site_host */
 export const normalizeHost = (host: string) => host.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/[:/].*$/, '');
 /** Домен главного сайта из SITE_URL без www (evropol.kg); пусто, пока сайт работает на компьютере (localhost) */

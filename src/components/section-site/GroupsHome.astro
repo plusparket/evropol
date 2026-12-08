@@ -3,7 +3,7 @@
 // и категориями слева (CategoryView), ниже текст о продукции и связь.
 import CategoryView from './CategoryView.astro';
 import type { CategoryNode, ProductItem } from '../../server/products.ts';
-import type { Section } from '../../server/sections.ts';
+import { priceSentence, type Section } from '../../server/sections.ts';
 import type { Settings } from '../../server/settings.ts';
 
 interface Props {
@@ -25,6 +25,7 @@ const waHref = 'https://wa.me/' + settings.panel_whatsapp.replace(/\D/g, '');
       <div class="pin">
         <h2 class="ptitle">О продукции</h2>
         <div class="psalon-text" set:html={site.description} />
+        {priceSentence(site) && <p class="psalon-text">{priceSentence(site)}</p>}
       </div>
     </section>
   )
