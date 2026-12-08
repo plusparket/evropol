@@ -11,7 +11,7 @@ import Pager from './Pager.astro';
 import {
   applyFilters, categoryPaths, paginate, parseFilters, productThumb, type CategoryNode, type ProductItem,
 } from '../../server/products.ts';
-import { catalogPath, priceText, type Section } from '../../server/sections.ts';
+import { catalogPath, priceSentence, type Section } from '../../server/sections.ts';
 import type { Settings } from '../../server/settings.ts';
 import { uploadUrl } from '../../server/uploads.ts';
 import { pluralRu } from '../../server/util.ts';
@@ -146,10 +146,7 @@ const img = (p: ProductItem) => (p.images[0] ? uploadUrl(productThumb(p.images[0
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><path d="M2 6h20M2 12h20M2 18h20" /><circle cx="8" cy="6" r="2.2" fill="#fff" /><circle cx="16" cy="12" r="2.2" fill="#fff" /><circle cx="6" cy="18" r="2.2" fill="#fff" /></svg>
       <span role="heading" aria-level="2">Фильтр</span>
     </button>
-    <div class="mhcat-count">
-      <span role="status">{countText}</span>
-      {priceText(site) && <span class="mhcat-price">Цены {priceText(site)}</span>}
-    </div>
+    <div class="mhcat-count" role="status">{countText}</div>
     <label class="mhcat-sort">
       <span class="sr-only">Сортировка</span>
       <select name="sort" form="mh-filters" data-mh-sort>
@@ -299,6 +296,7 @@ const img = (p: ProductItem) => (p.images[0] ? uploadUrl(productThumb(p.images[0
     <section class="mhcat-about" id="about">
       <h2>{site.siteLayout === 'groups' ? 'О продукции' : 'О покрытии'}</h2>
       <div class="psalon-text" set:html={site.description} />
+      {priceSentence(site) && <p class="psalon-text">{priceSentence(site)}</p>}
     </section>
   )
 }

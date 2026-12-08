@@ -69,7 +69,6 @@
 .mhcat-filter-by { display: flex; align-items: center; gap: 12px; padding: 0; border: 0; background: none; color: var(--mh-ink); font: 400 20px/30px var(--font); letter-spacing: .45px; cursor: default; }
 .mhcat-filter-by svg { color: #8a8a8a; }
 .mhcat-count { color: var(--mh-ink); font: 400 17px/25.5px var(--font); letter-spacing: .45px; }
-.mhcat-price { margin-left: 28px; color: #006338; font-weight: 700; white-space: nowrap; }
 .mhcat-sort { position: relative; }
 .mhcat-sort select {
   height: 32px; padding: 0 44px 0 6px; border: 0; background: transparent; color: var(--mh-ink); font: 400 17px/20px var(--font); letter-spacing: .45px;
@@ -227,8 +226,7 @@
   .mhcat { padding: 0 10px 60px; }
   .mhcat-top { grid-template-columns: 1fr auto; margin: 0 -10px 16px; padding: 18px 20px; border-bottom: 1px solid var(--mh-line); row-gap: 14px; }
   .mhcat-filter-by { font-size: 16px; line-height: 24px; cursor: pointer; }
-  .mhcat-count { justify-self: end; font-size: 14px; font-weight: 300; text-align: right; }
-  .mhcat-price { display: block; margin: 2px 0 0; }
+  .mhcat-count { justify-self: end; font-size: 14px; font-weight: 300; }
   .mhcat-sort { grid-column: 1 / -1; justify-self: end; }
   .mhcat-body { grid-template-columns: 1fr; }
   .mhcat-side { position: static; max-height: none; overflow: visible; padding: 0; }
