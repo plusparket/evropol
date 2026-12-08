@@ -5,6 +5,7 @@
 | [architecture.md](architecture.md) | Стек, структура репозитория, как устроены страницы и админка |
 | [development.md](development.md) | Локальный запуск в Docker, режим разработки, полезные команды |
 | [deployment.md](deployment.md) | Установка на сервер, домен и HTTPS, обновление, резервные копии |
+| [backup.md](backup.md) | Ежедневные копии базы и фото в Cloudflare R2, проверка и восстановление |
 | [section-sites.md](section-sites.md) | Сайты разделов с каталогом товаров: как устроены, как включить новый |
 | [seo.md](seo.md) | Поиск Google: что сделано в коде, что сделать в день запуска (домены, Search Console, Analytics) |
 | [admin-guide.md](admin-guide.md) | Руководство для редактора: разделы, бренды, главная, страницы, новости, меню, настройки |
