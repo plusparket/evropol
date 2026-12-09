@@ -9,6 +9,8 @@
   (`setup.sh` убирает его и из `/etc/evropol-backup.env`), `sync` не обновляет время файлов (`--no-update-modtime`).
 - rclone 1.60 из Ubuntu передаёт ACL всегда (пустое значение он заменяет на `private`), поэтому `setup.sh` ставит
   текущий rclone с rclone.org в `/usr/local/bin`, скрипты берут его первым. `last-success.txt` пишется через `copyto`.
+- Проверка копии базы: список `pg_restore --list` сначала в переменную. С `| grep -q` при `pipefail` проверка иногда
+  падала: grep закрывает канал раньше, чем pg_restore допишет список.
 
 ## 2026-12-08 — Цены «от» только для поисковиков
 
