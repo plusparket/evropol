@@ -7,6 +7,8 @@
   восстанавливает на выбранную дату. Документ [backup.md](backup.md).
 - 2026-12-09: R2 отвечает 501 NotImplemented на заголовок `x-amz-acl`, фото не загружались. ACL больше не передаётся
   (`setup.sh` убирает его и из `/etc/evropol-backup.env`), `sync` не обновляет время файлов (`--no-update-modtime`).
+- rclone 1.60 из Ubuntu передаёт ACL всегда (пустое значение он заменяет на `private`), поэтому `setup.sh` ставит
+  текущий rclone с rclone.org в `/usr/local/bin`, скрипты берут его первым. `last-success.txt` пишется через `copyto`.
 
 ## 2026-12-08 — Цены «от» только для поисковиков
 

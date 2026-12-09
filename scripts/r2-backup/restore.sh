@@ -14,8 +14,10 @@ COMPOSE_PROJECT="${COMPOSE_PROJECT:-europroject}"
 [ -r "$ENV_FILE" ] || { echo "Нет $ENV_FILE: сначала scripts/r2-backup/setup.sh"; exit 1; }
 set -a; . "$ENV_FILE"; set +a
 export RCLONE_CONFIG="${RCLONE_CONFIG:-/dev/null}"  # настройки rclone берутся из переменных RCLONE_CONFIG_R2_*
-# R2 не поддерживает заголовок x-amz-acl (ответ 501 NotImplemented): ACL не передаём
+# R2 не поддерживает заголовок x-amz-acl (ответ 501 NotImplemented): ACL не передаём. rclone из /usr/local/bin
+# (setup.sh ставит его с rclone.org), а не 1.60 из Ubuntu: та отправляет ACL всегда.
 unset RCLONE_CONFIG_R2_ACL
+export PATH="/usr/local/bin:$PATH"
 REMOTE="r2:${R2_BUCKET}"
 cd "$REPO_DIR"
 

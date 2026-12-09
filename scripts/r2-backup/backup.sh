@@ -16,8 +16,10 @@ fail() { log "ОШИБКА: $*"; exit 1; }
 [ -r "$ENV_FILE" ] || fail "нет файла настроек $ENV_FILE (запустите scripts/r2-backup/setup.sh)"
 set -a; . "$ENV_FILE"; set +a
 export RCLONE_CONFIG="${RCLONE_CONFIG:-/dev/null}"  # настройки rclone берутся из переменных RCLONE_CONFIG_R2_*
-# R2 не поддерживает заголовок x-amz-acl (ответ 501 NotImplemented): ACL не передаём
+# R2 не поддерживает заголовок x-amz-acl (ответ 501 NotImplemented): ACL не передаём. rclone из /usr/local/bin
+# (setup.sh ставит его с rclone.org), а не 1.60 из Ubuntu: та отправляет ACL всегда.
 unset RCLONE_CONFIG_R2_ACL
+export PATH="/usr/local/bin:$PATH"
 : "${R2_BUCKET:?в $ENV_FILE не задан R2_BUCKET}"
 KEEP_DAYS="${KEEP_DAYS:-14}"
 REMOTE="r2:${R2_BUCKET}"
@@ -67,5 +69,6 @@ for d in $(rclone lsf "$REMOTE/uploads/deleted/" --dirs-only 2>/dev/null); do
   fi
 done
 
-echo "$(date '+%F %T %z') $(basename "$DUMP")" | rclone rcat "$REMOTE/last-success.txt"
+echo "$(date '+%F %T %z') $(basename "$DUMP")" > "$LOCAL_DIR/last-success.txt"
+rclone copyto "$LOCAL_DIR/last-success.txt" "$REMOTE/last-success.txt" --s3-no-check-bucket
 log "готово: копия $TODAY в $REMOTE"

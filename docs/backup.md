@@ -21,7 +21,7 @@
 - `scripts/r2-backup/backup.sh` — делает копию: `pg_dump` базы с проверкой через `pg_restore --list`, `rclone sync`
   фото, удаление копий старше `KEEP_DAYS` (по дате в имени). Три последних копии базы лежат и на сервере в
   `/var/backups/evropol/`.
-- `scripts/r2-backup/setup.sh` — ставит `rclone`, спрашивает ключи R2, пишет их в `/etc/evropol-backup.env` (только root),
+- `scripts/r2-backup/setup.sh` — ставит текущий `rclone` с rclone.org (1.60 из Ubuntu не подходит: R2 отвечает 501), спрашивает ключи R2, пишет их в `/etc/evropol-backup.env` (только root),
   проверяет доступ, ставит расписание `/etc/cron.d/evropol-backup` и сразу делает первую копию.
 - `scripts/r2-backup/restore.sh` — показывает копии и восстанавливает базу и фото на выбранную дату.
 - Журнал: `/var/log/evropol-backup.log`.

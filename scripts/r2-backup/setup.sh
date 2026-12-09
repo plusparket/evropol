@@ -13,11 +13,23 @@ die() { printf '\n\033[1;31m%s\033[0m\n' "$*"; exit 1; }
 
 [ "$(id -u)" = 0 ] || die "Запустите от root."
 
-# 1. rclone (программа для копирования в R2)
-if ! command -v rclone >/dev/null; then
-  say "Устанавливаю rclone…"
-  apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq rclone >/dev/null
+# 1. rclone (программа для копирования в R2). Нужна версия с официального сайта: rclone 1.60 из Ubuntu всегда
+#    передаёт заголовок x-amz-acl, а R2 отвечает на него 501 NotImplemented.
+RCLONE_MIN=1.65
+rclone_ok() { /usr/local/bin/rclone version 2>/dev/null | head -1 | grep -qE 'v1\.(6[5-9]|[7-9][0-9])'; }
+if ! rclone_ok; then
+  say "Устанавливаю rclone с rclone.org…"
+  command -v curl >/dev/null || { apt-get update -qq && DEBIAN_FRONTEND=noninteractive apt-get install -y -qq curl >/dev/null; }
+  TMP="$(mktemp -d)"
+  ARCH="$(dpkg --print-architecture)"   # amd64 / arm64
+  curl -fsSL -o "$TMP/rclone.zip" "https://downloads.rclone.org/rclone-current-linux-$ARCH.zip"
+  python3 -I -m zipfile -e "$TMP/rclone.zip" "$TMP/x"
+  install -m 755 "$TMP"/x/rclone-*/rclone /usr/local/bin/rclone
+  rm -rf "$TMP"
+  rclone_ok || die "Не удалось установить rclone $RCLONE_MIN+."
 fi
+export PATH="/usr/local/bin:$PATH"
+rclone version | head -1
 
 # 2. Ключи R2
 if [ ! -s "$ENV_FILE" ] || [ "${1:-}" = "--keys" ]; then
