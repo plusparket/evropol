@@ -37,6 +37,9 @@ export function paginate<T>(items: T[], raw: string | null, perPage = PER_PAGE) 
 /** Миниатюра фото товара для каталога (копия 600 px, см. PRESETS.product в uploads.ts) */
 export const productThumb = (rel: string) => rel.replace(/\.webp$/, '-600.webp');
 
+/** Квадратик 96 px для выбора цвета в каталоге (см. PRESETS.product и ensureProductSwatches в uploads.ts) */
+export const productSwatch = (rel: string) => rel.replace(/\.webp$/, '-96.webp');
+
 /** Все опубликованные товары раздела с названием бренда: сначала товары со склада (in_stock), дальше по порядку */
 export async function getProducts(sectionId: number): Promise<ProductItem[]> {
   return sql<ProductItem[]>`
