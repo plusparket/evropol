@@ -39,8 +39,9 @@ DUMP="$LOCAL_DIR/evropol-$TODAY.dump"
 log "база: pg_dump → $DUMP"
 docker compose exec -T db sh -c 'pg_dump -U "$POSTGRES_USER" -Fc "$POSTGRES_DB"' > "$DUMP.part"
 # Проверка: файл читается pg_restore и в нём есть таблица товаров
-docker compose exec -T db pg_restore --list < "$DUMP.part" | grep -q 'TABLE DATA public products' \
-  || fail "копия базы не прошла проверку"
+# (список в переменную, а не в «| grep -q»: grep закрывает канал раньше, и pipefail считает это ошибкой)
+TOC="$(docker compose exec -T db pg_restore --list < "$DUMP.part")" || fail "pg_restore не читает копию базы"
+grep -q 'TABLE DATA public products' <<<"$TOC" || fail "в копии базы нет таблицы товаров"
 mv "$DUMP.part" "$DUMP"
 log "база: $(du -h "$DUMP" | cut -f1)"
 rclone copyto "$DUMP" "$REMOTE/db/evropol-$TODAY.dump" --s3-no-check-bucket
