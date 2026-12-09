@@ -16,6 +16,8 @@ fail() { log "ОШИБКА: $*"; exit 1; }
 [ -r "$ENV_FILE" ] || fail "нет файла настроек $ENV_FILE (запустите scripts/r2-backup/setup.sh)"
 set -a; . "$ENV_FILE"; set +a
 export RCLONE_CONFIG="${RCLONE_CONFIG:-/dev/null}"  # настройки rclone берутся из переменных RCLONE_CONFIG_R2_*
+# R2 не поддерживает заголовок x-amz-acl (ответ 501 NotImplemented): ACL не передаём
+unset RCLONE_CONFIG_R2_ACL
 : "${R2_BUCKET:?в $ENV_FILE не задан R2_BUCKET}"
 KEEP_DAYS="${KEEP_DAYS:-14}"
 REMOTE="r2:${R2_BUCKET}"
@@ -48,7 +50,7 @@ UPLOADS="$(docker volume inspect -f '{{.Mountpoint}}' "${COMPOSE_PROJECT}_upload
 [ -d "$UPLOADS" ] || fail "нет папки загрузок $UPLOADS"
 log "фото: $(find "$UPLOADS" -type f | wc -l) файлов, синхронизация"
 rclone sync "$UPLOADS" "$REMOTE/uploads/current" \
-  --backup-dir "$REMOTE/uploads/deleted/$TODAY" --s3-no-check-bucket --transfers 8 --stats-one-line --stats 0
+  --backup-dir "$REMOTE/uploads/deleted/$TODAY" --s3-no-check-bucket --transfers 8 --no-update-modtime --stats-one-line --stats 0
 
 # 3. Старые копии (дата в имени старше KEEP_DAYS дней) удаляем
 CUTOFF="$(TZ=Asia/Bishkek date -d "-$KEEP_DAYS days" +%F)"
