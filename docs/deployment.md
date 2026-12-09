@@ -77,6 +77,11 @@ docker compose up -d --build
 
 ## Резервные копии
 
+Каждую ночь база и фото уходят в Cloudflare R2, хранятся 14 дней: настройка, проверка и восстановление в
+[backup.md](backup.md).
+
+Копия вручную:
+
 ```bash
 # база
 docker compose exec -T db pg_dump -U europroject -Fc europroject > europroject-$(date +%F).dump
