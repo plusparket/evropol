@@ -4,7 +4,7 @@
 import { migrate } from '../src/server/migrate.ts';
 import { ensureAdmin } from '../src/server/auth.ts';
 import { isDatabaseEmpty, seed } from '../src/server/seed.ts';
-import { ensureHomeVariants } from '../src/server/uploads.ts';
+import { ensureHomeVariants, ensureProductSwatches } from '../src/server/uploads.ts';
 import { sql } from '../src/server/db.ts';
 import { readFile } from 'node:fs/promises';
 import { ensureNewsSlugs } from '../src/server/content.ts';
@@ -66,6 +66,8 @@ export async function prepare(): Promise<void> {
   await importLegacyPhotos(log).catch((err) => log(`фото со старого сайта: ошибка ${err?.message ?? err}`));
   const made = await ensureHomeVariants();
   if (made) log(`созданы уменьшенные копии фото главной: ${made}`);
+  const swatches = await ensureProductSwatches();
+  if (swatches) log(`созданы квадратики цвета для каталога: ${swatches}`);
 }
 
 async function waitForDatabase(attempts = 30): Promise<void> {

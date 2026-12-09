@@ -13,10 +13,12 @@ type Variant = { suffix: string; width: number; height?: number; fit?: 'inside' 
 const PRESETS = {
   brand: [{ suffix: '', width: 480, height: 240, fit: 'inside' }],
   content: [{ suffix: '', width: 1600, height: 1600, fit: 'inside' }],
-  // Фото товаров сайтов разделов: крупно на странице товара и копия 600 px для каталога (productThumb)
+  // Фото товаров сайтов разделов: крупно на странице товара, копия 600 px для каталога (productThumb)
+  // и квадрат 96 px для цветных квадратиков под карточкой коллекции (productSwatch, около 3 КБ вместо 70 КБ)
   product: [
     { suffix: '', width: 1600, height: 1600, fit: 'inside' },
     { suffix: '-600', width: 600 },
+    { suffix: '-96', width: 96, height: 96, fit: 'cover' },
   ],
   // Большие фото (главный экран, разделы) и уменьшенные копии для телефонов и планшетов (srcset).
   // У копий ограничена только ширина — так ширина в srcset совпадает с настоящей.
@@ -90,6 +92,30 @@ export async function ensureHomeVariants(): Promise<number> {
       if (await stat(target).catch(() => null)) continue;
       await writeFile(target, await renderVariant(full, v));
       made++;
+    }
+  }
+  return made;
+}
+
+/**
+ * Создаёт недостающие квадратики 96 px для фото товаров, загруженных до их появления (09.12.2026).
+ * Копия 600 px есть только у фото товаров, поэтому ищем по ней во всех uploads и уменьшаем её.
+ * Вызывается при запуске (scripts/prepare.ts); возвращает число созданных файлов.
+ */
+export async function ensureProductSwatches(): Promise<number> {
+  const swatch = (PRESETS.product as Variant[]).find((v) => v.suffix === '-96')!;
+  const files = await readdir(UPLOADS_DIR, { recursive: true }).catch(() => [] as string[]);
+  let made = 0;
+  for (const file of files) {
+    if (!file.endsWith('-600.webp')) continue;
+    const source = path.join(UPLOADS_DIR, file);
+    const target = source.replace(/-600\.webp$/, '-96.webp');
+    if (await stat(target).catch(() => null)) continue;
+    try {
+      await writeFile(target, await renderVariant(source, swatch));
+      made++;
+    } catch {
+      // битый файл: квадратик останется пустым, остальные фото обрабатываем дальше
     }
   }
   return made;

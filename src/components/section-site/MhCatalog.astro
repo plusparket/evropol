@@ -9,7 +9,7 @@
 // с категориями внутри; страница категории (/adhesives/<категория>) — тот же каталог из товаров категории.
 import Pager from './Pager.astro';
 import {
-  applyFilters, categoryPaths, paginate, parseFilters, productThumb, type CategoryNode, type ProductItem,
+  applyFilters, categoryPaths, paginate, parseFilters, productSwatch, productThumb, type CategoryNode, type ProductItem,
 } from '../../server/products.ts';
 import { catalogPath, priceSentence, type Section } from '../../server/sections.ts';
 import type { Settings } from '../../server/settings.ts';
@@ -136,6 +136,8 @@ const waNumber = settings.panel_whatsapp.replace(/\D/g, '');
 const waHref = (p: ProductItem) =>
   waNumber ? `https://wa.me/${waNumber}?text=${encodeURIComponent(`Здравствуйте! Интересует ${site.name.toLowerCase()}: ${[p.collection, p.name].filter(Boolean).join(', ')}.`)}` : '';
 const img = (p: ProductItem) => (p.images[0] ? uploadUrl(productThumb(p.images[0])) : '');
+// Квадратик цвета: маленькая копия 96 px; крупная 600 px грузится, только когда посетитель выбрал цвет (data-img)
+const swatch = (p: ProductItem) => (p.images[0]?.endsWith('.webp') ? uploadUrl(productSwatch(p.images[0])) : img(p));
 ---
 
 <div class="mhcat" id="catalog">
@@ -229,7 +231,7 @@ const img = (p: ProductItem) => (p.images[0] ? uploadUrl(productThumb(p.images[0
                             <button
                               type="button"
                               class:list={['mhc-sw-item', { active: i === 0 }]}
-                              style={img(v) ? `background-image:url('${img(v)}')` : undefined}
+                              style={swatch(v) ? `background-image:url('${swatch(v)}')` : undefined}
                               title={v.name}
                               aria-label={`Цвет ${v.name}`}
                               aria-pressed={i === 0 ? 'true' : 'false'}

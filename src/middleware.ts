@@ -1,6 +1,7 @@
 import { defineMiddleware } from 'astro:middleware';
 import { getSessionUser } from './server/auth.ts';
 import { RESERVED_SLUGS, trackVisit } from './server/content.ts';
+import { findRedirect } from './server/redirects.ts';
 import { catalogPath, getSectionByHost, getSectionBySlug, mainDomain, mainUrl, normalizeHost, type Section } from './server/sections.ts';
 
 const VISIT_COOKIE = 'ep_visit';
@@ -19,7 +20,10 @@ export const onRequest = defineMiddleware(async (ctx, next) => {
   const host = ctx.request.headers.get('host') ?? '';
   if (host.startsWith('www.') && !process.env.SITE_URL?.includes('://www.')) {
     const base = process.env.SITE_URL || `${ctx.url.protocol}//${host.slice(4)}`;
-    return Response.redirect(new URL(pathname + ctx.url.search, base), 301);
+    // Старый адрес Joomla (www.evropol.kg/линолеум-…) ведём сразу на новую страницу, без лишнего шага через
+    // evropol.kg/линолеум-…: Google быстрее переносит позиции, когда переадресация короче
+    const legacy = pathname === '/' ? undefined : await findRedirect(pathname).catch(() => undefined);
+    return Response.redirect(new URL(legacy ?? pathname + ctx.url.search, base), 301);
   }
 
   // --- Старые сайты разделов (linoleum.localhost, linoleum.evropol.kg, свой домен раздела) ---------------------
