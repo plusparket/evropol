@@ -14,6 +14,8 @@ COMPOSE_PROJECT="${COMPOSE_PROJECT:-europroject}"
 [ -r "$ENV_FILE" ] || { echo "Нет $ENV_FILE: сначала scripts/r2-backup/setup.sh"; exit 1; }
 set -a; . "$ENV_FILE"; set +a
 export RCLONE_CONFIG="${RCLONE_CONFIG:-/dev/null}"  # настройки rclone берутся из переменных RCLONE_CONFIG_R2_*
+# R2 не поддерживает заголовок x-amz-acl (ответ 501 NotImplemented): ACL не передаём
+unset RCLONE_CONFIG_R2_ACL
 REMOTE="r2:${R2_BUCKET}"
 cd "$REPO_DIR"
 

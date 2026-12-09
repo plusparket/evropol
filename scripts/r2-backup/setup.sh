@@ -45,14 +45,16 @@ RCLONE_CONFIG_R2_PROVIDER=Cloudflare
 RCLONE_CONFIG_R2_ACCESS_KEY_ID=$KEY_ID
 RCLONE_CONFIG_R2_SECRET_ACCESS_KEY=$SECRET
 RCLONE_CONFIG_R2_ENDPOINT=https://$ACCOUNT.r2.cloudflarestorage.com
-RCLONE_CONFIG_R2_ACL=private
 RCLONE_CONFIG_R2_NO_CHECK_BUCKET=true
 CONF
   chmod 600 "$ENV_FILE"
 fi
 
+sed -i '/^RCLONE_CONFIG_R2_ACL=/d' "$ENV_FILE"  # из первой версии настроек
 set -a; . "$ENV_FILE"; set +a
 export RCLONE_CONFIG="${RCLONE_CONFIG:-/dev/null}"  # настройки rclone берутся из переменных RCLONE_CONFIG_R2_*
+# R2 не поддерживает заголовок x-amz-acl (ответ 501 NotImplemented): ACL не передаём
+unset RCLONE_CONFIG_R2_ACL
 
 # 3. Проверка доступа
 say "Проверяю доступ к хранилищу $R2_BUCKET…"
