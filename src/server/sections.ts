@@ -42,12 +42,28 @@ export function priceText(s: Pick<Section, 'priceFrom' | 'priceUnit'>): string {
   return `от ${n}\u00a0сом${s.priceUnit ? `/${s.priceUnit}` : ''}`;
 }
 
+/** Что покупают в разделе, в винительном падеже: «Купить ковровую плитку…» */
+const BUY_WHAT: Record<string, string> = {
+  linoleum: 'линолеум',
+  carpet: 'ковролин',
+  'carpet-tiles': 'ковровую плитку',
+  vinyl: 'кварцвинил SPC и LVT',
+  laminate: 'ламинат',
+  parquet: 'паркет',
+  adhesives: 'клей и строительную химию',
+};
+
 /**
- * Строка о цене внизу каталога раздела, в тексте «О покрытии»: «Цена в салоне «ЕвроПол» в Бишкеке: от 370 сом/м².»
+ * Строка о цене внизу каталога раздела, в тексте «О покрытии», под запрос «купить ламинат в Бишкеке»:
+ * «Купить ламинат в Бишкеке можно в салоне «ЕвроПол» по цене от 1 500 сом/м².»
  * Владелец 08.12.2026: цена «от» нужна только для поисковиков, на видных местах (плитки главной, шапка каталога) её нет.
+ * Владелец 10.12.2026: строка начинается с «Купить <покрытие> в Бишкеке».
  */
-export const priceSentence = (s: Pick<Section, 'priceFrom' | 'priceUnit'>) =>
-  priceText(s) ? `Цена в салоне «ЕвроПол» в Бишкеке: ${priceText(s)}.` : '';
+export function priceSentence(s: Pick<Section, 'slug' | 'name' | 'priceFrom' | 'priceUnit'>): string {
+  if (!priceText(s)) return '';
+  const what = BUY_WHAT[s.slug] ?? s.name.toLowerCase();
+  return `Купить ${what} в Бишкеке можно в салоне «ЕвроПол» по цене ${priceText(s)}.`;
+}
 
 /** Адрес без порта и в нижнем регистре: так он хранится в site_host */
 export const normalizeHost = (host: string) => host.trim().toLowerCase().replace(/^https?:\/\//, '').replace(/[:/].*$/, '');
