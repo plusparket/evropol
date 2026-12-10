@@ -2,7 +2,9 @@
 # сборка на сервере падала. Встроенный в Docker разбор Dockerfile понимает и RUN --mount=type=cache.
 
 # Node.js 24 — актуальная LTS-ветка. Меняется одной строкой при переходе на следующую LTS.
-ARG NODE_IMAGE=node:24-alpine
+# Образ берётся с зеркала Google (mirror.gcr.io): тот же официальный node, но сервер в Бишкеке не всегда дозванивается
+# до Docker Hub (TLS handshake timeout). Другой источник: docker compose build --build-arg NODE_IMAGE=node:24-alpine
+ARG NODE_IMAGE=mirror.gcr.io/library/node:24-alpine
 
 # --- Все зависимости (нужны для сборки и для режима разработки) ---------------
 FROM ${NODE_IMAGE} AS deps
