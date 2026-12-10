@@ -1,4 +1,5 @@
-# syntax=docker/dockerfile:1
+# Без строки «# syntax=docker/dockerfile:1»: она заставляла каждую сборку ходить в Docker Hub, и при его тайм-ауте
+# сборка на сервере падала. Встроенный в Docker разбор Dockerfile понимает и RUN --mount=type=cache.
 
 # Node.js 24 — актуальная LTS-ветка. Меняется одной строкой при переходе на следующую LTS.
 ARG NODE_IMAGE=node:24-alpine
