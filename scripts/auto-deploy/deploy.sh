@@ -42,20 +42,27 @@ main() {
   LOCAL="$(git rev-parse HEAD)"
   REMOTE="$(git rev-parse FETCH_HEAD)"
   DEPLOYED="$(cat "$STATE_DIR/deployed" 2>/dev/null || true)"
-  FAILED="$(cat "$STATE_DIR/failed" 2>/dev/null || true)"
+  FAILED=""; TRIES=""
+  [ -f "$STATE_DIR/failed" ] && read -r FAILED TRIES < "$STATE_DIR/failed" || true
+  [ "$FAILED" = "$REMOTE" ] || TRIES=0
+  TRIES="${TRIES:-5}"   # старый формат файла (только коммит): сборка не прошла окончательно
 
   # Нового нет: код и запущенный сайт совпадают
   if [ "$LOCAL" = "$REMOTE" ] && { [ "$DEPLOYED" = "$REMOTE" ] || [ -z "$DEPLOYED" ]; } && [ "$FORCE" != "--now" ]; then
     [ -n "$DEPLOYED" ] || echo "$LOCAL" > "$STATE_DIR/deployed"   # первый запуск: считаем текущий код выложенным
     exit 0
   fi
-  # Эта версия уже не собралась: повторяем, только когда придёт следующий коммит (или запуск с --now)
-  if [ "$REMOTE" = "$FAILED" ] && [ "$FORCE" != "--now" ]; then exit 0; fi
+  # Сборка этой версии не прошла: сбои сети (Docker Hub, npm) часто временные, поэтому до 5 попыток раз в 10 минут.
+  # Дальше ждём следующий коммит (или запуск с --now)
+  if [ "$TRIES" -gt 0 ] && [ "$FORCE" != "--now" ]; then
+    [ "$TRIES" -lt 5 ] || exit 0
+    [ "$(( $(date +%s) - $(stat -c %Y "$STATE_DIR/failed") ))" -ge 540 ] || exit 0
+  fi
 
   log "обновление ${LOCAL:0:7} → ${REMOTE:0:7}"
   if ! git merge -q --ff-only FETCH_HEAD; then
     log "ОШИБКА: git pull не прошёл (на сервере изменены файлы?): $(git status --short | head -5 | tr '\n' ' ')"
-    echo "$REMOTE" > "$STATE_DIR/failed"
+    echo "$REMOTE 5" > "$STATE_DIR/failed"
     exit 1
   fi
   git log --oneline "${LOCAL}..${REMOTE}" | head -20 | sed 's/^/  /'
@@ -72,8 +79,10 @@ main() {
     done
     if [ -n "$ok" ]; then log "готово: на сайте ${REMOTE:0:7}"; else log "ВНИМАНИЕ: собрано, но сайт не ответил за 2,5 минуты"; fi
   else
-    echo "$REMOTE" > "$STATE_DIR/failed"
-    log "ОШИБКА сборки ${REMOTE:0:7}, сайт работает на прежней версии. Конец журнала сборки:"
+    TRIES=$((TRIES + 1))
+    echo "$REMOTE $TRIES" > "$STATE_DIR/failed"
+    if [ "$TRIES" -lt 5 ]; then NEXT="повторю через 10 минут (попытка $TRIES из 5)"; else NEXT="больше не повторяю до следующего коммита"; fi
+    log "ОШИБКА сборки ${REMOTE:0:7}, сайт работает на прежней версии; $NEXT. Конец журнала сборки:"
     tail -25 "$STATE_DIR/last-build.log" | sed 's/^/  /'
     exit 1
   fi
