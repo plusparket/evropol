@@ -75,6 +75,27 @@ docker compose up -d --build
 
 Миграции применяются при старте. Пока приложение перезапускается, Caddy держит запросы и повторяет их.
 
+## Автообновление после Merge
+
+Сервер сам проверяет ветку `main` в GitHub каждые 2 минуты (`scripts/auto-deploy/deploy.sh`, cron
+`/etc/cron.d/evropol-deploy`). Если появился новый коммит, он делает `git pull` и `docker compose up -d --build`.
+Сайт обновляется через 2–10 минут после Merge, PowerShell не нужен. Ключи GitHub не нужны: репозиторий открытый,
+сервер только читает его.
+
+- Включить (один раз, из PowerShell владельца):
+
+  ```powershell
+  ssh -t -i $env:USERPROFILE\.ssh\evropol_vps root@178.219.159.138 "cd /opt/europroject && git pull && bash scripts/auto-deploy/setup.sh"
+  ```
+
+- Журнал: `/var/log/evropol-deploy.log`, полный вывод последней сборки: `/var/lib/evropol-deploy/last-build.log`.
+- Если сборка не прошла (например, Docker Hub не ответил), сайт работает на прежней версии, а сервер повторяет сборку
+  раз в 10 минут, до 5 попыток. Потом ждёт следующий коммит в `main`; повторить сразу:
+  `bash scripts/auto-deploy/deploy.sh --now`.
+- С 03:25 до 04:00 по Бишкеку и пока идёт ночная копия ([backup.md](backup.md)) обновление ждёт.
+- Если на сервере вручную включена другая ветка, автообновление ничего не делает.
+- Выключить: `bash scripts/auto-deploy/setup.sh --off`.
+
 ## Резервные копии
 
 Каждую ночь база и фото уходят в Cloudflare R2, хранятся 14 дней: настройка, проверка и восстановление в
