@@ -8,8 +8,9 @@
 //   - в конце страницы «Укладка» раздела;
 //   - на главной под плитками разделов (клей 425 и ссылки на клеи для каждого покрытия).
 // В блоке расход, расчёт килограммов и вёдер по площади и кнопка «Заказать в WhatsApp».
-// upgradeGlue425() — один раз при запуске (отметка glue_425_2026_12_12): у клея 425 и фиксатора 541 название
-// с видом товара, заголовок и описание для Google, текст на странице, первые места в каталоге строительной химии.
+// upgradeGlue425() — один раз при запуске (отметка glue_425_2026_12_12): у клея 425 и фиксатора 541 заголовок и
+// описание для Google без кода, текст на странице, первые места в каталоге строительной химии. Название товара на его
+// странице прежнее, с кодом; в блоках и в Google код не пишем (владелец 12.12.2026), вместо названия — label.
 import { sql } from './db.ts';
 import { getSectionBySlug, catalogPath } from './sections.ts';
 import { fact } from './landings.ts';
@@ -24,6 +25,8 @@ export type GlueUse = {
   product: string;
   /** Заголовок блока под запрос Google: «Клей для линолеума» */
   title: string;
+  /** Название товара для посетителей, без кода (владелец 12.12.2026: «для гугла и клиентов без цифр») */
+  label: string;
   /** Для чего клей и расход */
   text: string;
   /** Расход, кг/м² (по техническому описанию) */
@@ -40,34 +43,38 @@ export type GlueUse = {
 export const GLUE_FOR: Record<string, GlueUse> = {
   linoleum: {
     product: GLUE_425,
+    label: 'Клей для линолеума, кварцвинила и ковролина',
     title: 'Клей для линолеума',
-    text: 'Клей 425 на водной основе держит бытовой и коммерческий линолеум, подходит для тёплого пола. Расход около 320 г/м², шпатель A2, вёдра 3,5, 13 и 20 кг.',
+    text: 'Клей на водной основе держит бытовой и коммерческий линолеум, подходит для тёплого пола. Расход около 320 г/м², шпатель A2, вёдра 3,5, 13 и 20 кг.',
     rate: 0.32,
     packs: [3.5, 13, 20],
     category: 'klei-pvh',
   },
   vinyl: {
     product: GLUE_425,
+    label: 'Клей для линолеума, кварцвинила и ковролина',
     title: 'Клей для кварцвинила',
-    text: 'Клеевой кварцвинил LVT и ПВХ-плитку кладут на клей 425 по выровненной стяжке. Расход около 320 г/м², шпатель A2, вёдра 3,5, 13 и 20 кг.',
+    text: 'Клеевой кварцвинил LVT и ПВХ-плитку кладут на водный клей по выровненной стяжке. Расход около 320 г/м², шпатель A2, вёдра 3,5, 13 и 20 кг.',
     rate: 0.32,
     packs: [3.5, 13, 20],
     category: 'klei-pvh',
     glueless: (p) => !/клеев/i.test(fact(p, 'Тип')),
-    otherText: 'Кварцвинил SPC с замком кладут на подложку без клея. Клей 425 нужен для клеевого кварцвинила LVT и ПВХ-плитки: расход около 320 г/м², вёдра 3,5, 13 и 20 кг.',
+    otherText: 'Кварцвинил SPC с замком кладут на подложку без клея. Клей нужен для клеевого кварцвинила LVT и ПВХ-плитки: расход около 320 г/м², вёдра 3,5, 13 и 20 кг.',
   },
   carpet: {
     product: GLUE_425,
+    label: 'Клей для линолеума, кварцвинила и ковролина',
     title: 'Клей для ковролина',
-    text: 'Клей 425 держит ковролин на синтетической основе и иглопробивные покрытия. Расход 420–480 г/м², шпатель B1, вёдра 3,5, 13 и 20 кг.',
+    text: 'Клей на водной основе держит ковролин с синтетической подложкой и иглопробивные покрытия. Расход 420–480 г/м², шпатель B1, вёдра 3,5, 13 и 20 кг.',
     rate: 0.45,
     packs: [3.5, 13, 20],
     category: 'klei-tekstil',
   },
   'carpet-tiles': {
     product: FIXATOR_541,
+    label: 'Клей-фиксатор для ковровой плитки',
     title: 'Клей для ковровой плитки',
-    text: 'Ковровую плитку кладут на фиксатор 541: плитка не сдвигается, а испорченную можно поднять и заменить. Расход 100–150 г/м² валиком, ведро 10 кг.',
+    text: 'Ковровую плитку кладут на фиксатор: плитка не сдвигается, а испорченную можно поднять и заменить. Расход 100–150 г/м² валиком, ведро 10 кг.',
     rate: 0.15,
     packs: [10],
     category: 'fiksatsii',
@@ -90,13 +97,11 @@ export async function getGlueOffer(sectionSlug: string): Promise<GlueOffer | und
 
 const FLAG = 'glue_425_2026_12_12';
 
-type GlueSeo = { oldName: string; name: string; purpose: string; seoTitle: string; seoDescription: string; description: string };
+type GlueSeo = { purpose: string; seoTitle: string; seoDescription: string; description: string };
 
 /** Тексты написаны по скиллу stop-slop, описания больше 1000 знаков */
 const GLUE_SEO: Record<string, GlueSeo> = {
   [GLUE_425]: {
-    oldName: '425 EUROFLEX STANDARD',
-    name: 'Клей для линолеума, кварцвинила и ковролина 425',
     purpose: 'Клей для линолеума, кварцвинила LVT, ПВХ-плитки и ковролина',
     seoTitle: 'Клей для линолеума, кварцвинила и ковролина в Бишкеке | ЕвроПол',
     seoDescription:
@@ -127,10 +132,8 @@ const GLUE_SEO: Record<string, GlueSeo> = {
     ].join('\n'),
   },
   [FIXATOR_541]: {
-    oldName: '541 EUROFIX ANTI SLIP',
-    name: 'Клей-фиксатор для ковровой плитки 541',
     purpose: 'Клей-фиксатор для ковровой плитки',
-    seoTitle: 'Фиксатор для ковровой плитки 541 в Бишкеке | ЕвроПол',
+    seoTitle: 'Клей-фиксатор для ковровой плитки в Бишкеке | ЕвроПол',
     seoDescription:
       'Клей-фиксатор для ковровой плитки на водной основе: плитку можно поднять и уложить снова. Расход 100–150 г/м², ведро 10 кг. Бишкек.',
     description: [
@@ -168,14 +171,14 @@ export async function upgradeGlue425(): Promise<string[]> {
       const [p] = await tx<{ id: number; name: string; attributes: { label: string; value: string }[] }[]>`
         SELECT id, name, attributes FROM products WHERE section_id = ${section.id} AND slug = ${slug}`;
       if (!p) continue;
-      // Название из каталога меняем, только если его не переписали в админке
-      const name = p.name === t.oldName ? t.name : p.name;
+      // Название товара на его странице прежнее («425 EUROFLEX STANDARD»): владелец 12.12.2026
+      const name = p.name;
       const attributes = p.attributes.map((a) => (a.label === 'Назначение' ? { ...a, value: t.purpose } : a));
       await tx`
-        UPDATE products SET name = ${name}, seo_title = ${t.seoTitle}, seo_description = ${t.seoDescription},
+        UPDATE products SET seo_title = ${t.seoTitle}, seo_description = ${t.seoDescription},
           description = ${t.description}, attributes = ${tx.json(attributes)}, sort_order = ${order++}, updated_at = now()
         WHERE id = ${p.id}`;
-      log.push(`«${name}»: название, заголовок и текст для Google, место в начале каталога`);
+      log.push(`«${name}»: заголовок и текст для Google, место в начале каталога`);
     }
     await tx`INSERT INTO settings (key, value) VALUES (${FLAG}, '1') ON CONFLICT (key) DO NOTHING`;
   });

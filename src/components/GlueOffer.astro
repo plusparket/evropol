@@ -17,7 +17,7 @@ interface Props {
 }
 const { glue, settings, text = glue.text, forWhat = '' } = Astro.props;
 const waNumber = settings.panel_whatsapp.replace(/\D/g, '');
-const waText = `Здравствуйте! Хочу заказать «${glue.name}»${forWhat ? ` ${forWhat}` : ''}.`;
+const waText = `Здравствуйте! Хочу заказать «${glue.label}»${forWhat ? ` ${forWhat}` : ''}.`;
 const waHref = waNumber ? `https://wa.me/${waNumber}?text=${encodeURIComponent(waText)}` : '/contact';
 const packs = glue.packs.map((p) => p.toLocaleString('ru-RU')).join(', ');
 ---
@@ -29,7 +29,7 @@ const packs = glue.packs.map((p) => p.toLocaleString('ru-RU')).join(', ');
   <div class="glue-body">
     <p class="glue-kicker">Чем клеить</p>
     <h2 class="glue-title">{glue.title}</h2>
-    <p class="glue-name"><a href={glue.url}>{glue.name}</a></p>
+    <p class="glue-name"><a href={glue.url}>{glue.label}</a></p>
     <p>{text}</p>
     <div class="glue-calc">
       <label for={`glue-area-${glue.product}`}>Площадь пола, м²</label>

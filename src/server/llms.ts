@@ -23,7 +23,7 @@ async function glueLines(d: Data): Promise<string[]> {
     if (!g) continue;
     const section = d.sections.find((s) => s.slug === slug);
     if (!section) continue;
-    lines.push(`- ${g.title} (${section.name}): [${g.name}](${d.base}${g.url}). ${g.text} Все клеи: ${d.base}${g.categoryUrl}`);
+    lines.push(`- ${g.title} (${section.name}): [${g.label}](${d.base}${g.url}). ${g.text} Все клеи: ${d.base}${g.categoryUrl}`);
   }
   return lines.length ? ['## Клей для пола', '', ...lines, ''] : [];
 }
