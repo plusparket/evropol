@@ -35,6 +35,12 @@ export function withGuideEnding(html: string): string {
   return out.trimEnd() + '\n' + GUIDE_CTA;
 }
 
+/** Текст страницы после withGuideEnding и его концовка (GUIDE_CTA) по отдельности */
+export function splitGuideEnding(html: string): { body: string; ending: string } {
+  const i = html.lastIndexOf('<section class="gd-cta">');
+  return i < 0 ? { body: html, ending: '' } : { body: html.slice(0, i).trimEnd(), ending: html.slice(i) };
+}
+
 const pageSlug = (sectionSlug: string, key: string) => `${sectionSlug}-${key}`;
 
 /** Опубликованные страницы «Укладка и уход» раздела, в порядке меню */

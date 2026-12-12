@@ -2,6 +2,8 @@
 // Страница товара в каталоге раздела: фото (крупно по нажатию), характеристики, связь через WhatsApp и телефон,
 // расчёт упаковок по площади, описание, таблица характеристик, похожие товары.
 import Crumbs from '../Crumbs.astro';
+import GlueOffer from '../GlueOffer.astro';
+import type { GlueOffer as Glue } from '../../server/glue.ts';
 import ProductCard from './ProductCard.astro';
 import { packArea, productThumb, type ProductItem } from '../../server/products.ts';
 import type { Settings } from '../../server/settings.ts';
@@ -23,8 +25,13 @@ interface Props {
   picks?: { name: string; url: string }[];
   /** Клей, основание и укладка для покрытия раздела */
   help?: { name: string; url: string }[];
+  /** Блок «Чем клеить» (src/server/glue.ts): клей для покрытия раздела */
+  glue?: Glue;
 }
-const { product: p, related, settings, crumbs = [{ name: 'Каталог', url: '/#catalog' }], samples = true, colors = [], picks = [], help = [] } = Astro.props;
+const { product: p, related, settings, crumbs = [{ name: 'Каталог', url: '/#catalog' }], samples = true, colors = [], picks = [], help = [], glue } = Astro.props;
+// Кварцвинил SPC с замком кладут без клея: в блоке клея об этом сказано
+const glueText = glue?.glueless?.(p) ? glue.otherText : undefined;
+const glueFor = glue ? `${glue.title.replace(/^Клей /, '')}, ${p.name}` : '';
 const sub = [p.brand, p.collection].filter(Boolean).join(' · ');
 const phoneHref = 'tel:' + settings.phone_main.replace(/[^\d+]/g, '');
 const waNumber = settings.panel_whatsapp.replace(/\D/g, '');
@@ -122,6 +129,8 @@ const alt = Astro.props.alt || [p.brand, p.collection, p.name].filter(Boolean).j
       </section>
     )
   }
+
+  {glue && <GlueOffer glue={glue} settings={settings} text={glueText} forWhat={glueFor} />}
 
   {
     (picks.length > 0 || help.length > 0) && (

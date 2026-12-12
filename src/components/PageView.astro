@@ -10,8 +10,10 @@ interface Props {
   parents?: { name: string; url: string }[];
   /** Строка под заголовком (дата новости и т.п.) */
   meta?: string;
+  /** Концовка страницы (GUIDE_CTA у «Укладки и ухода»): встаёт после слота end */
+  ending?: string;
 }
-const { title, html, parents = [], meta } = Astro.props;
+const { title, html, parents = [], meta, ending = '' } = Astro.props;
 // Пустой слот (например, {maps.length > 0 && …} без карт) Astro тоже считает заполненным: проверяем, что в нём есть разметка
 const asideHtml = Astro.slots.has('aside') ? (await Astro.slots.render('aside')).trim() : '';
 const aside = asideHtml !== '';
@@ -38,6 +40,8 @@ const width = aside ? 'ppage-wide' : 'ppage-narrow';
         <div class="ppage-text" set:html={html} />
       )
     }
+    <slot name="end" />
+    {ending && <div class="ppage-text" set:html={ending} />}
     <slot />
   </div>
 </article>

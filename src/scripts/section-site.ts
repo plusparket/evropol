@@ -132,3 +132,62 @@ document.addEventListener('input', (e) => {
     wa.href = `https://wa.me/${wa.dataset.waNumber}?text=${encodeURIComponent(text)}`;
   }
 });
+
+// Блок «Чем клеить» (src/components/GlueOffer.astro): клей по площади с запасом 10% и вёдра, в которых меньше всего
+// лишнего клея (при равенстве меньше вёдер). Площадь из калькулятора упаковок товара подставляется в блок сама.
+const GLUE_RESERVE = 1.1;
+function glueBuckets(kg: number, packs: number[]): [number, number][] {
+  const sorted = [...packs].sort((a, b) => b - a);
+  let best: { counts: number[]; total: number; n: number } | undefined;
+  const walk = (i: number, counts: number[], total: number) => {
+    if (total >= kg - 1e-9) {
+      const n = counts.reduce((a, b) => a + b, 0);
+      if (!best || total < best.total - 1e-9 || (Math.abs(total - best.total) < 1e-9 && n < best.n)) best = { counts: [...counts], total, n };
+      return;
+    }
+    if (i >= sorted.length) return;
+    const max = Math.ceil((kg - total) / sorted[i]);
+    for (let c = i === sorted.length - 1 ? max : 0; c <= max; c++) {
+      counts[i] = c;
+      walk(i + 1, counts, total + c * sorted[i]);
+      counts[i] = 0;
+    }
+  };
+  walk(0, sorted.map(() => 0), 0);
+  return sorted.map((p, i) => [p, best?.counts[i] ?? 0] as [number, number]).filter(([, c]) => c > 0);
+}
+const bucketWord = (n: number) =>
+  n % 10 === 1 && n % 100 !== 11 ? 'ведро' : n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 10 || n % 100 >= 20) ? 'ведра' : 'вёдер';
+function updateGlue(box: HTMLElement, raw: string) {
+  const out = box.querySelector('[data-glue-out]');
+  const wa = box.querySelector<HTMLAnchorElement>('[data-glue-wa]');
+  const rate = Number(box.dataset.rate);
+  const packs = (box.dataset.packs ?? '').split(',').map(Number).filter((n) => n > 0);
+  const area = Number(raw.replace(',', '.'));
+  const waBase = box.dataset.waText ?? '';
+  const setWa = (text: string) => {
+    if (wa && box.dataset.waNumber) wa.href = `https://wa.me/${box.dataset.waNumber}?text=${encodeURIComponent(text)}`;
+  };
+  if (!out || !rate || !packs.length) return;
+  if (!(area > 0)) {
+    out.textContent = `Укажите площадь, и мы посчитаем клей и вёдра (${packs.map((p) => p.toLocaleString('ru-RU')).join(', ')} кг) с запасом 10%.`;
+    setWa(waBase);
+    return;
+  }
+  const kg = Math.round(area * rate * GLUE_RESERVE * 10) / 10;
+  const list = glueBuckets(kg, packs).map(([p, c]) => `${c} ${bucketWord(c)} по ${p.toLocaleString('ru-RU')} кг`).join(' и ');
+  out.textContent = `Нужно около ${kg.toLocaleString('ru-RU')} кг с запасом 10%: ${list}.`;
+  setWa(`${waBase} Площадь ${area.toLocaleString('ru-RU')} м², по расчёту ${list}.`);
+}
+document.addEventListener('input', (e) => {
+  const input = e.target as HTMLInputElement;
+  const own = input.closest<HTMLElement>('[data-glue]');
+  if (own) return updateGlue(own, input.value);
+  // Площадь из калькулятора упаковок товара: та же площадь в блоке клея
+  if (!input.closest('[data-calc]')) return;
+  document.querySelectorAll<HTMLElement>('[data-glue]').forEach((box) => {
+    const field = box.querySelector<HTMLInputElement>('[data-glue-area]');
+    if (field) field.value = input.value;
+    updateGlue(box, input.value);
+  });
+});

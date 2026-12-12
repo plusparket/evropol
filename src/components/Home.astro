@@ -7,14 +7,20 @@ import Lines from './Lines.astro';
 import { HOME_BANNER, HOME_TILE_IMAGES, type HomeContent } from '../server/home.ts';
 import { isExternal, sectionHref, type Section } from '../server/sections.ts';
 import type { Settings } from '../server/settings.ts';
+import type { GlueOffer } from '../server/glue.ts';
+import { productThumb } from '../server/products.ts';
 import { homeSrcset, uploadUrl } from '../server/uploads.ts';
 
 interface Props {
   home: HomeContent;
   sections: Section[];
   settings: Settings;
+  /** Клеи для покрытий (src/server/glue.ts): блок под плитками разделов, первым клей 425 для линолеума */
+  glues?: GlueOffer[];
 }
-const { home, sections, settings } = Astro.props;
+const { home, sections, settings, glues = [] } = Astro.props;
+const glueMain = glues[0];
+
 // Баннер: фото разделов с подписью раздела (галочка в админке) или загруженные фото, как раньше
 const bannerSections = home.hero.sectionSlides ? sections.filter((s) => HOME_BANNER[s.slug]) : [];
 const bannerSrcset = (slug: string) =>
@@ -26,6 +32,7 @@ const slides: Slide[] = bannerSections.length
   : home.hero.images.filter(Boolean).map((img) => ({ src: uploadUrl(img), srcset: homeSrcset(img) }));
 const heroImages = slides;
 const waNumber = settings.panel_whatsapp.replace(/\D/g, '');
+const glueWa = waNumber ? `https://wa.me/${waNumber}?text=${encodeURIComponent('Здравствуйте! Хочу заказать клей для пола.')}` : '/contact';
 const consultHref = home.consult.link || (waNumber ? `https://wa.me/${waNumber}` : '/contact');
 const tileImg = (s: Section) => (HOME_TILE_IMAGES.includes(s.slug) ? `/img/home/${s.slug}.webp` : s.image ? uploadUrl(s.image) : '');
 const tileSections = sections.filter((s) => !home.catalog.hidden.includes(s.slug));
@@ -112,6 +119,33 @@ const WelcomeTag = home.hero.title && !bannerSections.length ? 'h2' : 'h1';
               </div>
             </article>
           ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+{
+  glueMain && (
+    <section class="hglue" aria-label="Клей для пола">
+      <div class="pin hglue-in">
+        <a class="hglue-img" href={glueMain.url} tabindex="-1" aria-hidden="true">
+          {glueMain.image && <img src={uploadUrl(productThumb(glueMain.image))} alt="" width="600" height="600" loading="lazy" />}
+        </a>
+        <div class="hglue-body">
+          <h2 class="bt-head">Клей для линолеума, ковролина, ковровой плитки и кварцвинила</h2>
+          <p>
+            Клей 425 на водной основе держит линолеум, ковролин, клеевой кварцвинил LVT и ПВХ-плитку, его можно класть
+            на тёплый пол. Ковровую плитку кладут на фиксатор 541. Клей и фиксатор есть в салоне на ул. Матросова 6/1,
+            вёдра от 3,5 кг. Назовите площадь и покрытие, и мы посчитаем, сколько клея вам нужно.
+          </p>
+          <ul class="hglue-links">
+            {glues.map((g) => <li><a href={g.categoryUrl}>{g.title}</a></li>)}
+          </ul>
+          <div class="hglue-actions">
+            <a class="pbtn" href={glueWa} {...ext(glueWa)}>Заказать клей в WhatsApp</a>
+            <a class="pbtn pbtn-outline" href={glueMain.url}>Подробнее о клее</a>
+          </div>
         </div>
       </div>
     </section>

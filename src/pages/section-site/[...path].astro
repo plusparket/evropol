@@ -16,7 +16,9 @@ import CategoryView from '../../components/section-site/CategoryView.astro';
 import ProductView from '../../components/section-site/ProductView.astro';
 import PageView from '../../components/PageView.astro';
 import GuideView from '../../components/GuideView.astro';
-import { getSectionGuides, withGuideEnding } from '../../server/section-guides.ts';
+import GlueOffer from '../../components/GlueOffer.astro';
+import { getSectionGuides, splitGuideEnding, withGuideEnding } from '../../server/section-guides.ts';
+import { getGlueOffer } from '../../server/glue.ts';
 import { CATEGORY_TEXTS, SECTION_HELP, findLanding, landingLinks, landingsOf } from '../../server/landings.ts';
 import { catalogPath, getActiveBrands, mainUrl, siteUrl } from '../../server/sections.ts';
 import {
@@ -101,6 +103,10 @@ const catText = cat ? CATEGORY_TEXTS[`${site.slug}/${cat.slug}`] : undefined;
 // Страница товара: подборки, в которые он входит, и ссылки на клей и укладку
 const productPicks = product ? landingsOf(site.slug).filter((l) => l.match(product)).map((l) => ({ name: l.h1, url: at(l.slug) })) : [];
 const productHelp = product ? SECTION_HELP[site.slug] ?? [] : [];
+// «Чем клеить»: клей для покрытия раздела на странице товара и на странице «Укладка» (src/server/glue.ts)
+const glue = product || guide?.key === 'ukladka' ? await getGlueOffer(site.slug) : undefined;
+// Текст «Укладки и ухода» и общая концовка отдельно: между ними встаёт блок «Чем клеить»
+const guideHtml = guide ? splitGuideEnding(fillPlaceholders(withGuideEnding(guide.content), settings)) : { body: '', ending: '' };
 ---
 
 {
@@ -137,7 +143,7 @@ const productHelp = product ? SECTION_HELP[site.slug] ?? [] : [];
       jsonLd={breadcrumbJsonLd(base, [...productCrumbs, { name: product.name, url: at(product.slug) }])}
       crumbs={[...productCrumbs, { name: product.name }]}
     >
-      <ProductView product={product} related={related} settings={settings} crumbs={productCrumbs} samples={!withGroups} colors={colors} alt={productAlt(product, site.slug)} picks={productPicks} help={productHelp} />
+      <ProductView product={product} related={related} settings={settings} crumbs={productCrumbs} samples={!withGroups} colors={colors} alt={productAlt(product, site.slug)} picks={productPicks} help={productHelp} glue={glue} />
     </SiteLayout>
   ) : catPath && cat ? (
     <SiteLayout
@@ -175,12 +181,17 @@ const productHelp = product ? SECTION_HELP[site.slug] ?? [] : [];
       {/^<div class="g[ds][" ]/.test(guide.content.trimStart()) ? (
         <GuideView
           title={guide.title}
-          html={fillPlaceholders(withGuideEnding(guide.content), settings)}
+          html={guideHtml.body}
+          ending={guideHtml.ending}
           parents={[{ name: site.name, url: at() }]}
           ownTitle={guide.content.trimStart().startsWith('<div class="gs"')}
-        />
+        >
+          {glue && <GlueOffer slot="end" glue={glue} settings={settings} />}
+        </GuideView>
       ) : (
-        <PageView title={guide.title} html={fillPlaceholders(withGuideEnding(guide.content), settings)} parents={[{ name: site.name, url: at() }]} />
+        <PageView title={guide.title} html={guideHtml.body} ending={guideHtml.ending} parents={[{ name: site.name, url: at() }]}>
+          {glue && <GlueOffer slot="end" glue={glue} settings={settings} />}
+        </PageView>
       )}
     </SiteLayout>
   ) : landing ? (
