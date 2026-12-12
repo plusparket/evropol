@@ -876,6 +876,8 @@ h1, h2, h3 { font-weight: 700; }
 .ph-nav--sections > a { padding: 10px 11px; font-size: 15px; letter-spacing: .3px; }
 @media (max-width: 1180px) {
   .ph-nav--sections > a { padding: 10px 7px; font-size: 14px; letter-spacing: 0; }
+  /* Длинные названия («Клей и строительная химия», 12.12.2026) переносятся на две строки, чтобы меню влезало */
+  .ph-nav--sections > a { max-width: 11em; white-space: normal; text-align: center; line-height: 1.2; }
   .ph--two .ph-logo img { height: 40px; }
 }
 @media (max-width: 1000px) {

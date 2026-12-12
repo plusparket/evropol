@@ -184,3 +184,25 @@ export async function upgradeGlue425(): Promise<string[]> {
   });
   return log;
 }
+
+// Раздел «Строительная химия» называется «Клей и строительная химия» (владелец 12.12.2026, для поиска «клей»): меню,
+// подвал, крошки, заголовок каталога. Меняем один раз и только прежнее название: своё из админки остаётся.
+const NAME_FLAG = 'adhesives_name_2026_12_12';
+const OLD_SECTION_NAME = 'Строительная химия';
+export const ADHESIVES_NAME = 'Клей и строительная химия';
+
+/** Возвращает список изменений для журнала запуска. */
+export async function upgradeAdhesivesName(): Promise<string[]> {
+  const [done] = await sql`SELECT 1 FROM settings WHERE key = ${NAME_FLAG}`;
+  if (done) return [];
+  const log: string[] = [];
+  await sql.begin(async (tx) => {
+    for (const col of ['name', 'heading'] as const) {
+      const res = await tx`UPDATE sections SET ${tx(col)} = ${ADHESIVES_NAME}, updated_at = now()
+        WHERE slug = ${GLUE_SECTION} AND ${tx(col)} = ${OLD_SECTION_NAME}`;
+      if (res.count) log.push(`раздел «${OLD_SECTION_NAME}»: ${col === 'name' ? 'название' : 'заголовок'} «${ADHESIVES_NAME}»`);
+    }
+    await tx`INSERT INTO settings (key, value) VALUES (${NAME_FLAG}, '1') ON CONFLICT (key) DO NOTHING`;
+  });
+  return log;
+}
