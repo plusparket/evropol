@@ -24,7 +24,7 @@ const packs = glue.packs.map((p) => p.toLocaleString('ru-RU')).join(', ');
 
 <section class="glue" data-glue data-rate={glue.rate} data-packs={glue.packs.join(',')} data-wa-number={waNumber} data-wa-text={waText}>
   <a class="glue-img" href={glue.url} tabindex="-1" aria-hidden="true">
-    {glue.image ? <img src={uploadUrl(productThumb(glue.image))} alt="" width="600" height="600" loading="lazy" /> : <span />}
+    {glue.image ? <img src={uploadUrl(productThumb(glue.image))} alt="" width="600" height="450" loading="lazy" /> : <span />}
   </a>
   <div class="glue-body">
     <p class="glue-kicker">Чем клеить</p>
