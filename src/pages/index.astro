@@ -4,9 +4,12 @@ import Home from '../components/Home.astro';
 import { getSettings } from '../server/settings.ts';
 import { getHome } from '../server/home.ts';
 import { getSections } from '../server/sections.ts';
+import { getGlueOffer } from '../server/glue.ts';
 import { organizationJsonLd, siteBase } from '../server/seo.ts';
 
 const [settings, home, sections] = await Promise.all([getSettings(), getHome(), getSections({ publishedOnly: true })]);
+// Блок клеев под плитками разделов (владелец 12.12.2026): фото клея 425 и ссылки на клеи для каждого покрытия
+const glues = (await Promise.all(['linoleum', 'carpet', 'carpet-tiles', 'vinyl'].map((s) => getGlueOffer(s)))).filter((g) => g !== undefined);
 // Разметка для Google: организация и офис (адрес, телефон, часы, координаты)
 const base = siteBase(Astro.url.origin);
 const orgLd = organizationJsonLd(settings, base, `${base}/img/og-evropol.jpg`);
@@ -15,5 +18,5 @@ const description = settings.seo_description || undefined;
 ---
 
 <SiteLayout title={title} description={description} canonicalPath="/" jsonLd={orgLd}>
-  <Home home={home} sections={sections} settings={settings} />
+  <Home home={home} sections={sections} settings={settings} glues={glues} />
 </SiteLayout>

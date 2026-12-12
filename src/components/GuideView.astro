@@ -11,8 +11,10 @@ interface Props {
   parents?: { name: string; url: string }[];
   /** Заголовок h1 уже есть в тексте страницы (больше не используется: h1 всегда в шапке страницы) */
   ownTitle?: boolean;
+  /** Концовка страницы (GUIDE_CTA): встаёт после слота end, например после блока «Чем клеить» */
+  ending?: string;
 }
-const { title, html, parents = [] } = Astro.props;
+const { title, html, parents = [], ending = '' } = Astro.props;
 const body = html
   .replace(/<h1\b[^>]*>[\s\S]*?<\/h1>\s*/g, '')
   .replace(/<p class="gd-eyebrow">[\s\S]*?<\/p>\s*/g, '')
@@ -28,5 +30,7 @@ const body = html
   </header>
   <div class="pin ppage-wide gd-wrap">
     <div set:html={body} />
+    <slot name="end" />
+    {ending && <Fragment set:html={ending} />}
   </div>
 </article>

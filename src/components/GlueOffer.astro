@@ -1,0 +1,44 @@
+---
+// Блок «Чем клеить» (src/server/glue.ts): клей для покрытия раздела с фото, расходом, расчётом килограммов и вёдер
+// по площади и кнопкой «Заказать в WhatsApp». Стоит на странице товара и в конце страницы «Укладка».
+// Расчёт: src/scripts/section-site.ts ([data-glue]); площадь из калькулятора упаковок товара подставляется сама.
+import type { GlueOffer } from '../server/glue.ts';
+import { productThumb } from '../server/products.ts';
+import type { Settings } from '../server/settings.ts';
+import { uploadUrl } from '../server/uploads.ts';
+
+interface Props {
+  glue: GlueOffer;
+  settings: Settings;
+  /** Текст вместо обычного (кварцвинил SPC с замком, который кладут без клея) */
+  text?: string;
+  /** Для чего покрытие: в текст сообщения WhatsApp («для линолеума Дуб 547») */
+  forWhat?: string;
+}
+const { glue, settings, text = glue.text, forWhat = '' } = Astro.props;
+const waNumber = settings.panel_whatsapp.replace(/\D/g, '');
+const waText = `Здравствуйте! Хочу заказать «${glue.label}»${forWhat ? ` ${forWhat}` : ''}.`;
+const waHref = waNumber ? `https://wa.me/${waNumber}?text=${encodeURIComponent(waText)}` : '/contact';
+const packs = glue.packs.map((p) => p.toLocaleString('ru-RU')).join(', ');
+---
+
+<section class="glue" data-glue data-rate={glue.rate} data-packs={glue.packs.join(',')} data-wa-number={waNumber} data-wa-text={waText}>
+  <a class="glue-img" href={glue.url} tabindex="-1" aria-hidden="true">
+    {glue.image ? <img src={uploadUrl(productThumb(glue.image))} alt="" width="600" height="600" loading="lazy" /> : <span />}
+  </a>
+  <div class="glue-body">
+    <p class="glue-kicker">Чем клеить</p>
+    <h2 class="glue-title">{glue.title}</h2>
+    <p class="glue-name"><a href={glue.url}>{glue.label}</a></p>
+    <p>{text}</p>
+    <div class="glue-calc">
+      <label for={`glue-area-${glue.product}`}>Площадь пола, м²</label>
+      <input type="number" id={`glue-area-${glue.product}`} min="0" step="0.1" inputmode="decimal" placeholder="например 20" data-glue-area />
+      <output data-glue-out>Укажите площадь, и мы посчитаем клей и вёдра ({packs} кг) с запасом 10%.</output>
+    </div>
+    <div class="glue-actions">
+      <a class="pbtn" href={waHref} target="_blank" rel="noopener" data-glue-wa>Заказать в WhatsApp</a>
+      <a class="pbtn pbtn-outline" href={glue.categoryUrl}>{glue.title.replace(/^Клей/, 'Все клеи')}</a>
+    </div>
+  </div>
+</section>

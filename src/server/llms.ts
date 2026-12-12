@@ -13,6 +13,20 @@ import { pluralRu } from './util.ts';
 import { fillPlaceholders, getSettings, officeMaps, siteSettings, type Settings } from './settings.ts';
 import { getSectionGuides, guidesLabel, pagePath } from './section-guides.ts';
 import { CATEGORY_TEXTS, landingsOf } from './landings.ts';
+import { GLUE_FOR, getGlueOffer } from './glue.ts';
+
+/** «Чем клеить» (src/server/glue.ts): клей для каждого покрытия со ссылкой на товар и на категорию клеев */
+async function glueLines(d: Data): Promise<string[]> {
+  const lines: string[] = [];
+  for (const slug of Object.keys(GLUE_FOR)) {
+    const g = await getGlueOffer(slug);
+    if (!g) continue;
+    const section = d.sections.find((s) => s.slug === slug);
+    if (!section) continue;
+    lines.push(`- ${g.title} (${section.name}): [${g.label}](${d.base}${g.url}). ${g.text} Все клеи: ${d.base}${g.categoryUrl}`);
+  }
+  return lines.length ? ['## Клей для пола', '', ...lines, ''] : [];
+}
 
 const ENTITIES: Record<string, string> = {
   nbsp: ' ', amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", laquo: '«', raquo: '»',
@@ -157,6 +171,7 @@ export async function buildLlmsTxt(origin: string): Promise<string> {
   }
   for (const b of looseBrands(d)) out.push(`- ${b.name}${b.link ? `: ${abs(d, b.link)}` : ''}`);
   out.push('');
+  out.push(...(await glueLines(d)));
 
   out.push('## Страницы', '');
   out.push(`- [Главная](${d.base}/)`);
@@ -209,6 +224,7 @@ export async function buildLlmsFullTxt(origin: string): Promise<string> {
       if (b.description) out.push(md(b.description), '');
     }
   }
+  out.push(...(await glueLines(d)));
 
   out.push('## Страницы', '');
   for (const p of d.pages) {
