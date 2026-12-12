@@ -914,7 +914,8 @@ h1, h2, h3 { font-weight: 700; }
 .glue { display: grid; grid-template-columns: 200px 1fr; gap: 28px; max-width: 980px; margin: 0 0 50px; padding: 26px 28px;
   background: var(--band); border-left: 4px solid var(--g, var(--ink)); }
 .glue-img { display: block; align-self: start; background: #fff; }
-.glue-img img, .glue-img span { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; }
+.glue-img img { display: block; width: 100%; height: auto; }
+.glue-img span { display: block; aspect-ratio: 4 / 3; }
 .glue-body > p { margin: 0 0 12px; color: var(--text); font-size: 16px; line-height: 1.6; }
 .glue-kicker { margin: 0 0 4px !important; color: var(--muted) !important; font-size: 13px !important; text-transform: uppercase; letter-spacing: .08em; }
 .glue .glue-title { margin: 0 0 6px; padding: 0; color: var(--g, var(--ink)); font: 700 clamp(22px, 2vw, 26px)/1.25 var(--font); }
@@ -930,13 +931,14 @@ h1, h2, h3 { font-weight: 700; }
 .gd-wrap > .glue, .ppage > .pin > .glue { margin: 10px auto 50px; }
 @media (max-width: 640px) {
   .glue { grid-template-columns: 1fr; padding: 20px; }
-  .glue-img { max-width: 160px; }
+  .glue-img { max-width: 280px; }
 }
 
 .hglue { padding: clamp(30px, 4vw, 50px) 0; background: var(--band); margin-bottom: clamp(40px, 5vw, 60px); }
 .hglue-in { display: grid; grid-template-columns: minmax(180px, 300px) 1fr; gap: clamp(24px, 4vw, 56px); align-items: center; }
 .hglue-img { display: block; background: #fff; }
-.hglue-img img { display: block; width: 100%; aspect-ratio: 1; object-fit: contain; }
+/* Фото по своему размеру, без пустого белого поля сверху и снизу (владелец 12.12.2026: «вырежи аккуратно по размеру») */
+.hglue-img img { display: block; width: 100%; height: auto; }
 .hglue-body .bt-head { margin-bottom: 16px; }
 .hglue-body p { margin: 0 0 16px; color: var(--text); font-size: 16px; line-height: 1.6; }
 .hglue-links { display: flex; flex-wrap: wrap; gap: 8px 10px; margin: 0 0 22px; padding: 0; list-style: none; }
@@ -945,7 +947,7 @@ h1, h2, h3 { font-weight: 700; }
 .hglue-actions { display: flex; flex-wrap: wrap; gap: 12px; }
 @media (max-width: 700px) {
   .hglue-in { grid-template-columns: 1fr; }
-  .hglue-img { max-width: 220px; }
+  .hglue-img { max-width: 360px; }
 }
 .hglue .pbtn-outline, .glue .pbtn-outline { background: #fff; color: var(--g, var(--ink)); }
 .hglue .pbtn-outline:hover, .glue .pbtn-outline:hover { background: var(--g, var(--ink)); color: #fff; }
