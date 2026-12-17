@@ -22,7 +22,7 @@ import { getGlueOffer } from '../../server/glue.ts';
 import { CATEGORY_TEXTS, SECTION_HELP, findLanding, landingLinks, landingsOf } from '../../server/landings.ts';
 import { catalogPath, getActiveBrands, mainUrl, siteUrl } from '../../server/sections.ts';
 import {
-  applyFilters, categoryPaths, getCategoryTree, getProducts, parseFilters, productsOf, relatedInCategory, relatedProducts, type CategoryNode,
+  applyFilters, categoryPaths, getCategoryTree, getProducts, mhCatalogPages, parseFilters, productsOf, relatedInCategory, relatedProducts, type CategoryNode,
 } from '../../server/products.ts';
 import { fillPlaceholders, getSettings, isMohawkCatalog, siteSettings } from '../../server/settings.ts';
 import { plainText } from '../../server/util.ts';
@@ -94,6 +94,14 @@ const pageNo = pageParam && /^[1-9]\d*$/.test(pageParam) ? Number(pageParam) : 1
 const paged = pageParam !== null && pageNo < 2;
 const pageQuery = pageNo > 1 ? `?page=${pageNo}` : '';
 const pageTitle = pageNo > 1 ? `, страница ${pageNo}` : '';
+// Номер страницы больше, чем страниц в каталоге (?page=5 у каталога из 31 коллекции): страница показала бы то же, что
+// последняя, со своим canonical, и Google считал бы её копией. Отправляем на адрес без номера (301).
+const mhList = isHome ? products : landing ? landingProducts : cat ? productsOf(products, cat) : undefined;
+if (mhList && pageNo > 1 && (catalogOnly || withGroups) && isMohawkCatalog(allSettings, site.slug)
+    && !Astro.url.searchParams.has('f') && !Astro.url.searchParams.has('q')
+    && pageNo > mhCatalogPages(mhList, withGroups || !!cat)) {
+  return Astro.redirect(isHome ? at() : at(landing ? landing.slug : cat!.slug), 301);
+}
 const catalog = { color: site.siteColor, layout: site.siteLayout };
 // Дизайн по образцу mohawkflooring.com (настройка «mohawk_catalogs»): крошки в серой полосе под шапкой
 const mh = (catalogOnly || withGroups) && isMohawkCatalog(allSettings, site.slug);
