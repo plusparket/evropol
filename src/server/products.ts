@@ -34,6 +34,18 @@ export function paginate<T>(items: T[], raw: string | null, perPage = PER_PAGE) 
   return { page, pages, slice, from: slice.length ? start + 1 : 0, to: start + slice.length };
 }
 
+/**
+ * Число страниц каталога в дизайне Mohawk без фильтров: карточка на коллекцию (или на товар, если коллекции нет
+ * или каталог по категориям), 36 карточек на странице. Повторяет группировку MhCatalog.astro.
+ */
+export function mhCatalogPages(items: Pick<ProductItem, 'id' | 'collection' | 'facets' | 'specs'>[], single: boolean, perPage = 36): number {
+  const keys = new Set(items.map((p) => {
+    const collection = single ? '' : p.collection || (p.facets.find((f) => f.label === 'Коллекция')?.value ?? p.specs.find((x) => x.label === 'Коллекция')?.value ?? '');
+    return collection || `#${p.id}`;
+  }));
+  return Math.max(1, Math.ceil(keys.size / perPage));
+}
+
 /** Миниатюра фото товара для каталога (копия 600 px, см. PRESETS.product в uploads.ts) */
 export const productThumb = (rel: string) => rel.replace(/\.webp$/, '-600.webp');
 
